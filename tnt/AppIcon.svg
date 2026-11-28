@@ -1,1 +1,21 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><rect width="1024" height="1024" rx="190" fill="#d71920"/><path d="M170 300h684v145H615v390H409V445H170z" fill="#fff"/><path d="M260 835h504" stroke="#fff" stroke-width="24" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<defs>
+ <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#087bff"/><stop offset=".52" stop-color="#061c91"/><stop offset="1" stop-color="#02094b"/></linearGradient>
+ <linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff5a8"/><stop offset=".28" stop-color="#ffc72e"/><stop offset=".62" stop-color="#f59a00"/><stop offset="1" stop-color="#8c4300"/></linearGradient>
+ <linearGradient id="blue" x2="1" y2="1"><stop stop-color="#75f4ff"/><stop offset=".5" stop-color="#087cff"/><stop offset="1" stop-color="#052b9d"/></linearGradient>
+ <linearGradient id="red" x2="1" y2="1"><stop stop-color="#ff7777"/><stop offset=".5" stop-color="#f20b25"/><stop offset="1" stop-color="#85001b"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%"><feGaussianBlur in="SourceAlpha" stdDeviation="18"/><feOffset dy="18"/><feComponentTransfer><feFuncA type="linear" slope=".65"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="1024" height="1024" rx="190" fill="url(#bg)"/>
+<path d="M0 180L330 0h210L0 540zm1024 20L820 0h-90l294 330zM0 850l240 174H80z" fill="#13c8ff" opacity=".25"/>
+<path d="M40 315h944" stroke="#1adfff" stroke-width="8" opacity=".25"/>
+<g filter="url(#shadow)" stroke="#ffdf73" stroke-width="12" stroke-linejoin="round">
+ <path d="M80 320h270q58 0 58 58v90H250v245q0 58-58 58h-54q-58 0-58-58V468H22v-90q0-58 58-58z" fill="url(#gold)"/>
+ <path d="M674 320h270q58 0 58 58v90H844v245q0 58-58 58h-54q-58 0-58-58V468H616v-90q0-58 58-58z" fill="url(#gold)"/>
+ <path d="M392 320h240q58 0 58 58v335q0 58-58 58H392q-58 0-58-58V378q0-58 58-58z" fill="url(#gold)"/>
+</g>
+<path d="M88 470h92v235q0 10 10 10h-54q-48 0-48-48zM664 470h92v235q0 10 10 10h-54q-48 0-48-48z" fill="url(#blue)"/>
+<path d="M410 350h204v92H410zM410 650h204v92H410z" fill="url(#red)" stroke="#8f1b08" stroke-width="8"/>
+<path d="M0 0h1024v80H0z" fill="#fff" opacity=".06"/>
+<text x="512" y="900" font-family="Arial,sans-serif" font-size="54" font-weight="bold" fill="#fff" text-anchor="middle" letter-spacing="12">ТЕЛЕКАНАЛ</text>
+</svg>
