@@ -29,8 +29,15 @@ jobs:
           sw_vers
           xcodebuild -version
           xcodebuild -showsdks
-      - name: Install XcodeGen
-        run: brew install xcodegen
+      - name: Install build tools
+        run: brew install xcodegen librsvg
+      - name: Render app icon
+        run: |
+          set -euo pipefail
+          ICON_DIR="app/Assets.xcassets/AppIcon.appiconset"
+          mkdir -p "$ICON_DIR"
+          rsvg-convert -w 1024 -h 1024 app/AppIcon.svg -o "$ICON_DIR/AppIcon.png"
+          test -s "$ICON_DIR/AppIcon.png"
       - name: Generate Xcode project
         run: xcodegen generate
       - name: Build unsigned iOS archive
@@ -46,8 +53,6 @@ jobs:
           brew install ldid
           APP="build/PeretsTV.xcarchive/Products/Applications/PeretsTV.app"
           test -d "$APP"
-          # AppSync Unified accepts fakesigned packages; a completely unsigned
-          # archive can be rejected by iOS 12 before AppSync can install it.
           while IFS= read -r -d '' file; do
             if file "$file" | grep -q 'Mach-O'; then
               echo "Fakesigning: $file"
