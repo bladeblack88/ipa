@@ -1,6 +1,5 @@
 import UIKit
 import AVFoundation
-import AVKit
 
 @UIApplicationMain
 final class AppDelegate: UIResponder, UIApplicationDelegate {
@@ -22,8 +21,11 @@ final class AppDelegate: UIResponder, UIApplicationDelegate {
 }
 
 final class PlayerViewController: UIViewController {
+    private let streamURL = "https://zabava-htlive.cdn.ngenix.net/hls/CH_PERETZ/variant.m3u8"
     private var player: AVPlayer?
     private var playerLayer: AVPlayerLayer?
+    private var itemObservation: NSKeyValueObservation?
+    private var retryScheduled = false
     private let message = UILabel()
 
     override var prefersStatusBarHidden: Bool { return true }
@@ -32,11 +34,12 @@ final class PlayerViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .black
+        UIApplication.shared.isIdleTimerDisabled = true
         message.textColor = .white
         message.textAlignment = .center
         message.numberOfLines = 0
         message.font = UIFont.systemFont(ofSize: 17, weight: .medium)
-        message.text = "ПЕРЕЦ TV\nИсточник трансляции ещё не настроен"
+        message.text = "ПЕРЕЦ TV\nПодключение к эфиру…"
         message.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(message)
         NSLayoutConstraint.activate([
@@ -45,11 +48,17 @@ final class PlayerViewController: UIViewController {
             message.leadingAnchor.constraint(greaterThanOrEqualTo: view.leadingAnchor, constant: 24),
             message.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor, constant: -24)
         ])
+        do {
+            try AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
+            try AVAudioSession.sharedInstance().setActive(true)
+        } catch {
+            // Continue with the default audio session.
+        }
     }
 
     override func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
-        startStreamIfConfigured()
+        if player == nil { startStream() }
     }
 
     override func viewDidLayoutSubviews() {
@@ -57,39 +66,77 @@ final class PlayerViewController: UIViewController {
         playerLayer?.frame = view.bounds
     }
 
-    private func startStreamIfConfigured() {
-        guard let rawURL = Bundle.main.object(forInfoDictionaryKey: "PERETS_STREAM_URL") as? String,
-              let url = URL(string: rawURL),
-              url.scheme == "https",
-              !rawURL.contains("REPLACE_WITH") else {
-            message.text = "ПЕРЕЦ TV\nДобавьте проверенный HTTPS HLS-адрес в настройку PERETS_STREAM_URL."
+    private func startStream() {
+        guard let url = URL(string: streamURL) else {
+            message.isHidden = false
+            message.text = "Неверный адрес трансляции"
             return
         }
+        retryScheduled = false
+        message.isHidden = false
+        message.text = "ПЕРЕЦ TV\nПодключение к эфиру…"
 
-        message.isHidden = true
         let item = AVPlayerItem(url: url)
+        item.preferredForwardBufferDuration = 5
         let avPlayer = AVPlayer(playerItem: item)
+        avPlayer.automaticallyWaitsToMinimizeStalling = true
         let layer = AVPlayerLayer(player: avPlayer)
         layer.videoGravity = .resizeAspect
         view.layer.insertSublayer(layer, at: 0)
         layer.frame = view.bounds
         player = avPlayer
         playerLayer = layer
-        avPlayer.play()
 
-        NotificationCenter.default.addObserver(self,
-            selector: #selector(playbackFailed),
-            name: .AVPlayerItemFailedToPlayToEndTime,
-            object: item)
+        itemObservation = item.observe(\.status, options: [.initial, .new]) { [weak self] observedItem, _ in
+            DispatchQueue.main.async {
+                guard let self = self else { return }
+                switch observedItem.status {
+                case .readyToPlay:
+                    self.message.isHidden = true
+                    avPlayer.play()
+                case .failed:
+                    self.scheduleReconnect()
+                default:
+                    break
+                }
+            }
+        }
+        NotificationCenter.default.addObserver(self, selector: #selector(playbackStalled),
+            name: .AVPlayerItemPlaybackStalled, object: item)
+        NotificationCenter.default.addObserver(self, selector: #selector(playbackFailed),
+            name: .AVPlayerItemFailedToPlayToEndTime, object: item)
+        avPlayer.play()
+    }
+
+    @objc private func playbackStalled() {
+        message.isHidden = false
+        message.text = "Восстанавливаем соединение…"
+        scheduleReconnect()
     }
 
     @objc private func playbackFailed() {
+        scheduleReconnect()
+    }
+
+    private func scheduleReconnect() {
+        guard !retryScheduled else { return }
+        retryScheduled = true
         message.isHidden = false
-        message.text = "Не удалось открыть эфир. Проверьте адрес трансляции и подключение к интернету."
-        player?.pause()
+        message.text = "Нет сигнала. Повторное подключение…"
+        DispatchQueue.main.asyncAfter(deadline: .now() + 4) { [weak self] in
+            guard let self = self else { return }
+            self.itemObservation = nil
+            self.player?.pause()
+            self.playerLayer?.removeFromSuperlayer()
+            self.player = nil
+            self.playerLayer = nil
+            self.startStream()
+        }
     }
 
     deinit {
+        itemObservation = nil
         NotificationCenter.default.removeObserver(self)
+        UIApplication.shared.isIdleTimerDisabled = false
     }
 }
