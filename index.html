@@ -17,19 +17,21 @@ small{display:block;color:#888;line-height:1.55;margin-top:18px}
 </style>
 </head>
 <body><main>
-<h1>ПЕРЕЦ TV</h1><p class="sub">Тестирование прямых HLS-потоков · iPad / iPhone</p>
+<h1>ПЕРЕЦ TV</h1><p class="sub">Тестирование потоков телеканала ЧЕ! · iPad / iPhone</p>
 <video id="video" class="player" controls playsinline webkit-playsinline preload="none"></video>
 <div id="status" class="status" role="status" aria-live="polite">Выбери источник или вставь свою ссылку .m3u8, затем нажми красную кнопку ниже.</div>
 <button type="button" class="primary-action" id="play">▶ ЗАПУСТИТЬ ТРАНСЛЯЦИЮ</button>
 <label for="stream">Адрес потока (HLS .m3u8)</label>
 <input id="stream" type="url" autocapitalize="off" autocomplete="url" spellcheck="false" placeholder="https://example.com/live/stream.m3u8">
 <div class="actions">
-<button type="button" class="secondary" data-url="https://cdn4.skygo.mn/live/disk1/Che/HLSv3-FTA/Che.m3u8">Источник 1 · HTTPS</button>
-<button type="button" class="secondary" data-url="http://stream.mcquack.net/121/index.m3u8">Источник 2 · HTTP</button>
+<button type="button" class="secondary" data-url="https://zabava-htlive.cdn.ngenix.net/hls/CH_PERETZ/variant.m3u8">ЧЕ! · HTTPS / CDN</button>
+<button type="button" class="secondary" data-url="http://31.148.48.15/Che/index.m3u8">ЧЕ! · Источник 2</button>
+<button type="button" class="secondary" data-url="http://176.118.197.101/Che/index.m3u8">ЧЕ! · Источник 3</button>
+<button type="button" class="secondary" data-url="http://flussonic.linkintel.ru/che/index.m3u8">ЧЕ! · Источник 4</button>
 
 <button type="button" class="secondary" id="stop">Остановить</button>
 </div>
-<small>Плеер запускает поток только после нажатия кнопки. На iPad/iPhone Safari обычно поддерживает HLS напрямую. Некоторые HTTP-потоки могут блокироваться HTTPS-страницей (mixed content), а доступность каналов зависит от источника. Страница не проксирует и не сохраняет видео.</small>
+<small>Плеер запускает поток только после нажатия кнопки. На iPad/iPhone Safari обычно поддерживает HLS напрямую. HTTP-потоки могут блокироваться HTTPS-страницей; отдельные источники могут быть недоступны из-за географических ограничений. Страница не проксирует и не сохраняет видео.</small>
 </main>
 <script>
 (function(){
