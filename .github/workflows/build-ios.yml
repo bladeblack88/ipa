@@ -69,7 +69,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: Перец TV и ТНТ для iPad mini 2 (iOS 12)
+          name: Перец TV и ТНТ для iOS 9.3+
           body: |
             IPA-сборки для jailbroken iPad с AppSync Unified.
             PeretsTV-unsigned.ipa — Перец TV.
