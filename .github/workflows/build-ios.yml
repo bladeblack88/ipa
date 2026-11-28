@@ -8,6 +8,7 @@ on:
     paths:
       - "app/**"
       - "project.yml"
+      - "index.html"
       - ".github/workflows/build-ios.yml"
 
 permissions:
