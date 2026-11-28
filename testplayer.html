@@ -4,29 +4,61 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#111111">
-<title>ТНТ — прямой эфир</title>
+<title>ТНТ — проверка потоков</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:12px;background:#111;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{margin:0;padding:14px;background:#111;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 main{max-width:760px;margin:0 auto}
-h1{font-size:23px;margin:4px 0 12px}
+h1{font-size:23px;margin:4px 0 8px}
+p{font-size:13px;color:#aaa;line-height:1.4}
+.buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
+button{border:1px solid #444;border-radius:8px;background:#252525;color:#fff;padding:13px 8px;font-size:14px}
+button:active,button.active{background:#a32626;border-color:#e55}
 .player{width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}
 video{width:100%;height:100%;display:block;background:#000}
-a{display:block;margin:14px 2px;color:#8ab4ff;font-size:15px}
-p{font-size:13px;color:#aaa;line-height:1.4}
+#status{min-height:20px;color:#ddd;font-size:13px;margin:10px 2px}
+a{color:#8ab4ff}
 </style>
 </head>
 <body>
 <main>
-<h1>ТНТ — прямой эфир</h1>
-<div class="player">
-<video controls playsinline webkit-playsinline preload="none">
-<source src="https://streaming.goodstream.cyou/live/38.m3u8" type="application/vnd.apple.mpegurl">
-</video>
+<h1>ТНТ — проверка потоков</h1>
+<p>Выбирай поток кнопкой. Это сторонние адреса из открытых IPTV-списков; работа и доступность не гарантированы.</p>
+<div class="buttons">
+<button data-name="GoodStream" data-url="https://streaming.goodstream.cyou/live/38.m3u8">ТНТ — GoodStream</button>
+<button data-name="Ucom" data-url="http://ott-cdn.ucom.am/s19/index.m3u8">ТНТ — Ucom</button>
+<button data-name="KTK" data-url="http://iptv.ktkru.ru:8019/index.m3u8">ТНТ — KTK</button>
+<button data-name="McQuack" data-url="http://stream.mcquack.net/135/index.m3u8">ТНТ — McQuack</button>
+<button data-name="Televizor 24" data-url="https://streaming.televizor-24-tochka.ru/live/23.m3u8">ТНТ — Televizor 24</button>
+<button data-name="IPTV 31" data-url="http://31.148.5.241/kanal_19/index.m3u8">ТНТ — IPTV 31</button>
+<button data-name="HD 45" data-url="http://45.153.24.78/TNT/index.m3u8">ТНТ — HD 45</button>
 </div>
-<a href="https://tvatlas.app/channel/TNT.ru" target="_blank" rel="noopener">Альтернативный плеер ТНТ — TVAtlas</a>
-<a href="https://vits.tv/ru/tv/tnt/" target="_blank" rel="noopener">Альтернативный плеер ТНТ — VitsTV</a>
-<p>Если прямой поток не открывается, попробуй альтернативный плеер. Доступность сторонних трансляций может меняться.</p>
+<div class="player">
+<video id="video" controls playsinline webkit-playsinline preload="none"></video>
+</div>
+<div id="status">Нажми кнопку, затем Play.</div>
+<p>Некоторые адреса используют HTTP и могут блокироваться браузером или сетью. Если не работает, попробуй следующий.</p>
+<script>
+const video=document.getElementById('video');
+const status=document.getElementById('status');
+const buttons=[...document.querySelectorAll('button[data-url]')];
+buttons.forEach(button=>{
+  button.addEventListener('click',()=>{
+    buttons.forEach(b=>b.classList.remove('active'));
+    button.classList.add('active');
+    video.pause();
+    video.removeAttribute('src');
+    video.src=button.dataset.url;
+    video.load();
+    status.textContent='Выбран '+button.dataset.name+'. Нажми Play.';
+    const p=video.play();
+    if(p && p.catch) p.catch(()=>{status.textContent='Поток выбран. Нажми Play для запуска.';});
+  });
+});
+video.addEventListener('playing',()=>status.textContent='Воспроизведение запущено.');
+video.addEventListener('waiting',()=>status.textContent='Загрузка потока…');
+video.addEventListener('error',()=>status.textContent='Ошибка потока. Попробуй другую кнопку.');
+</script>
 </main>
 </body>
 </html>
