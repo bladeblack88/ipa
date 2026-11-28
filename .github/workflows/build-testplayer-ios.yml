@@ -74,7 +74,7 @@ jobs:
           tag_name: testplayer-latest
           name: Тестовый плеер для iPad mini 2
           body: |
-            Тестовый HLS-плеер для iOS 12. Вставьте собственную HTTP(S) ссылку на поток.
+            Тестовый HLS-плеер с целью iOS 9.3+. Вставьте собственную HTTP(S) ссылку на поток.
             Fakesigned IPA для установки на jailbroken iPad с AppSync Unified.
           files: build/TestPlayer.ipa
           overwrite_files: true
