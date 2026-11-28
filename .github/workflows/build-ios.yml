@@ -12,9 +12,7 @@ on:
       - ".github/workflows/build-ios.yml"
 
 permissions:
-  contents: read
-  pages: write
-  id-token: write
+  contents: write
 
 concurrency:
   group: peretstv-ios-build
@@ -24,8 +22,6 @@ jobs:
   build:
     runs-on: macos-14
     timeout-minutes: 45
-    environment:
-      name: github-pages
     steps:
       - uses: actions/checkout@v4
       - name: Show build environment
@@ -52,53 +48,21 @@ jobs:
           cd build
           /usr/bin/zip -qry PeretsTV-unsigned.ipa Payload
           /usr/bin/zip -qry PeretsTV-unsigned.zip PeretsTV-unsigned.ipa
-      - name: Prepare browser download page
-        run: |
-          mkdir -p build/site
-          cp build/PeretsTV-unsigned.ipa build/site/PeretsTV.ipa
-          cat > build/site/index.html <<'HTML'
-          <!doctype html>
-          <html lang="ru">
-          <head>
-            <meta charset="utf-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1">
-            <meta name="apple-mobile-web-app-capable" content="yes">
-            <title>ПЕРЕЦ TV — скачать</title>
-            <style>
-              * { box-sizing: border-box; }
-              body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; background: #101114; color: #fff; font: 17px -apple-system, BlinkMacSystemFont, sans-serif; }
-              main { width: min(100%, 440px); padding: 32px 24px; border: 1px solid #34363d; border-radius: 22px; background: #1b1d22; text-align: center; }
-              h1 { margin: 0 0 8px; font-size: 32px; }
-              p { color: #b8bac2; line-height: 1.5; }
-              a { display: block; margin: 24px 0 12px; padding: 16px; border-radius: 14px; background: #e33b2f; color: white; text-decoration: none; font-weight: 700; }
-              small { color: #9699a3; }
-            </style>
-          </head>
-          <body><main>
-            <h1>ПЕРЕЦ TV</h1>
-            <p>Приложение для iPad mini 2 · iOS 12</p>
-            <a href="./PeretsTV.ipa" download="PeretsTV.ipa">Скачать IPA</a>
-            <small>Для установки требуется jailbreak и AppSync Unified.</small>
-          </main></body>
-          </html>
-          HTML
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-      - name: Upload browser download page
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: build/site
-      - name: Deploy browser download page
-        id: deployment
-        uses: actions/deploy-pages@v4
-        with:
-          token: ${{ github.token }}
-      - uses: actions/upload-artifact@v4
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
         with:
           name: PeretsTV-unsigned-IPA
           path: |
             build/PeretsTV-unsigned.ipa
             build/PeretsTV-unsigned.zip
           retention-days: 30
-
-# Rebuild to publish the browser download page.
+      - name: Publish direct IPA download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: ПЕРЕЦ TV для iPad mini 2 (iOS 12)
+          body: |
+            Не подписанная IPA-сборка ПЕРЕЦ TV для установки на jailbroken iPad с AppSync Unified.
+          files: build/PeretsTV-unsigned.ipa
+          overwrite_files: true
+          make_latest: true
