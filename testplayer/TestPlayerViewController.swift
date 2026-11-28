@@ -17,7 +17,7 @@ final class TestPlayerAppDelegate: UIResponder, UIApplicationDelegate {
 final class TestPlayerViewController: UIViewController, UITextFieldDelegate {
     private var player: AVPlayer?
     private var playerLayer: AVPlayerLayer?
-    private var observation: NSKeyValueObservation?
+    private var observedItem: AVPlayerItem?
     private let controls = UIView()
     private let urlField = UITextField()
     private let playButton = UIButton(type: .system)
@@ -25,13 +25,12 @@ final class TestPlayerViewController: UIViewController, UITextFieldDelegate {
     private var retryWork: DispatchWorkItem?
 
     override var prefersStatusBarHidden: Bool { true }
-    override var prefersHomeIndicatorAutoHidden: Bool { true }
 
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .black
         UIApplication.shared.isIdleTimerDisabled = true
-        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
+        try? AVAudioSession.sharedInstance().setCategory(.playback)
         try? AVAudioSession.sharedInstance().setActive(true)
         buildControls()
     }
@@ -74,9 +73,9 @@ final class TestPlayerViewController: UIViewController, UITextFieldDelegate {
         controls.addSubview(status)
 
         NSLayoutConstraint.activate([
-            controls.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 18),
-            controls.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -18),
-            controls.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor, constant: 14),
+            controls.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 18),
+            controls.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -18),
+            controls.topAnchor.constraint(equalTo: view.topAnchor, constant: 14),
             urlField.leadingAnchor.constraint(equalTo: controls.leadingAnchor, constant: 12),
             urlField.topAnchor.constraint(equalTo: controls.topAnchor, constant: 12),
             urlField.bottomAnchor.constraint(equalTo: controls.bottomAnchor, constant: -12),
@@ -108,13 +107,11 @@ final class TestPlayerViewController: UIViewController, UITextFieldDelegate {
         }
         UserDefaults.standard.set(raw, forKey: "lastStreamURL")
         retryWork?.cancel()
-        observation = nil
+        removeItemObserver()
         player?.pause()
         playerLayer?.removeFromSuperlayer()
         let item = AVPlayerItem(url: url)
-        item.preferredForwardBufferDuration = 5
         let p = AVPlayer(playerItem: item)
-        p.automaticallyWaitsToMinimizeStalling = true
         let layer = AVPlayerLayer(player: p)
         layer.videoGravity = .resizeAspectFill
         view.layer.insertSublayer(layer, at: 0)
@@ -122,19 +119,19 @@ final class TestPlayerViewController: UIViewController, UITextFieldDelegate {
         player = p
         playerLayer = layer
         status.text = "Подключаемся…"
-        observation = item.observe(\.status, options: [.initial, .new]) { [weak self] item, _ in
-            DispatchQueue.main.async {
-                guard let self = self else { return }
-                if item.status == .readyToPlay {
-                    self.status.text = "Эфир воспроизводится"
-                    p.play()
-                } else if item.status == .failed {
-                    self.status.text = "Не удалось открыть поток: проверьте ссылку или формат"
-                }
-            }
-        }
+        observedItem = item
+        item.addObserver(self, forKeyPath: "status", options: [.initial, .new], context: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(stalled), name: .AVPlayerItemPlaybackStalled, object: item)
         p.play()
+    }
+
+    override func observeValue(forKeyPath keyPath: String?, of object: Any?, change: [NSKeyValueChangeKey: Any]?, context: UnsafeMutableRawPointer?) {
+        guard keyPath == "status", let item = object as? AVPlayerItem else {
+            super.observeValue(forKeyPath: keyPath, of: object, change: change, context: context)
+            return
+        }
+        if item.status == .readyToPlay { status.text = "Эфир воспроизводится"; player?.play() }
+        else if item.status == .failed { status.text = "Не удалось открыть поток: проверьте ссылку или формат" }
     }
 
     @objc private func stalled() {
@@ -146,9 +143,16 @@ final class TestPlayerViewController: UIViewController, UITextFieldDelegate {
         return true
     }
 
+    private func removeItemObserver() {
+        if let item = observedItem {
+            item.removeObserver(self, forKeyPath: "status")
+            observedItem = nil
+        }
+    }
+
     deinit {
         retryWork?.cancel()
-        observation = nil
+        if let item = observedItem { item.removeObserver(self, forKeyPath: "status") }
         NotificationCenter.default.removeObserver(self)
         UIApplication.shared.isIdleTimerDisabled = false
     }
