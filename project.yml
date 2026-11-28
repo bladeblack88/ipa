@@ -10,14 +10,14 @@ targets:
     deploymentTarget: "12.0"
     sources:
       - path: app
+        excludes:
+          - Info.plist
+    info:
+      path: app/Info.plist
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: tv.perets.player
-        PRODUCT_NAME: "Перец TV"
-        INFOPLIST_KEY_CFBundleDisplayName: "Перец TV"
-        INFOPLIST_KEY_PERETS_STREAM_URL: "REPLACE_WITH_LICENSED_HTTPS_M3U8_URL"
-        INFOPLIST_KEY_UILaunchScreen_Generation: YES
-        INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
+        PRODUCT_NAME: PeretsTV
         TARGETED_DEVICE_FAMILY: "2"
         SWIFT_VERSION: "5.0"
         IPHONEOS_DEPLOYMENT_TARGET: "12.0"
