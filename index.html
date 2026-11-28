@@ -12,20 +12,21 @@ h1{font-size:clamp(38px,10vw,62px);font-weight:900;letter-spacing:-2px;color:#ff
 .player{width:100%;aspect-ratio:16/9;background:#050505;border:1px solid #444;border-radius:12px;display:block;margin:0 0 14px}
 .status{min-height:44px;background:#111;border-radius:9px;padding:12px;color:#bbb;font-size:14px;line-height:1.5;margin:12px 0 18px}
 label{display:block;color:#ddd;font-size:14px;margin:12px 0 7px}input{width:100%;padding:13px;border-radius:9px;border:1px solid #555;background:#101010;color:#fff;font-size:14px}
-.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}button{border:0;border-radius:9px;padding:13px 15px;background:#ef4c32;color:#fff;font-weight:750;font-size:14px;cursor:pointer}button.secondary{background:#383838}button:disabled{opacity:.5}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}button{border:0;border-radius:9px;padding:13px 15px;background:#ef4c32;color:#fff;font-weight:750;font-size:14px;cursor:pointer}button.secondary{background:#383838}button:disabled{opacity:.5}.primary-action{display:block;width:100%;min-height:60px;margin:12px 0 18px;font-size:21px;letter-spacing:.5px;background:#f0442d;border:2px solid #ff8a70;box-shadow:0 5px 18px #ef4c3244}
 small{display:block;color:#888;line-height:1.55;margin-top:18px}
 </style>
 </head>
 <body><main>
 <h1>ПЕРЕЦ TV</h1><p class="sub">Тестирование прямых HLS-потоков · iPad / iPhone</p>
 <video id="video" class="player" controls playsinline webkit-playsinline preload="none"></video>
-<div id="status" class="status" role="status" aria-live="polite">Выбери источник или вставь свою ссылку .m3u8, затем нажми «Запустить».</div>
+<div id="status" class="status" role="status" aria-live="polite">Выбери источник или вставь свою ссылку .m3u8, затем нажми красную кнопку ниже.</div>
+<button type="button" class="primary-action" id="play">▶ ЗАПУСТИТЬ ТРАНСЛЯЦИЮ</button>
 <label for="stream">Адрес потока (HLS .m3u8)</label>
 <input id="stream" type="url" autocapitalize="off" autocomplete="url" spellcheck="false" placeholder="https://example.com/live/stream.m3u8">
 <div class="actions">
 <button type="button" class="secondary" data-url="https://cdn4.skygo.mn/live/disk1/Che/HLSv3-FTA/Che.m3u8">Источник 1 · HTTPS</button>
 <button type="button" class="secondary" data-url="http://stream.mcquack.net/121/index.m3u8">Источник 2 · HTTP</button>
-<button type="button" id="play">ЗАПУСТИТЬ</button>
+
 <button type="button" class="secondary" id="stop">Остановить</button>
 </div>
 <small>Плеер запускает поток только после нажатия кнопки. На iPad/iPhone Safari обычно поддерживает HLS напрямую. Некоторые HTTP-потоки могут блокироваться HTTPS-страницей (mixed content), а доступность каналов зависит от источника. Страница не проксирует и не сохраняет видео.</small>
