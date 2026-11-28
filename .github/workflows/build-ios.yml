@@ -99,3 +99,5 @@ jobs:
             build/PeretsTV-unsigned.ipa
             build/PeretsTV-unsigned.zip
           retention-days: 30
+
+# Rebuild to publish the browser download page.
