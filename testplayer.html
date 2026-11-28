@@ -26,16 +26,18 @@ a{color:#8ab4ff}
 <h1>ТНТ — проверка потоков</h1>
 <p>Нажми «Выбрать» для встроенного плеера. Если кнопка не сработает, нажми «Открыть поток отдельно» под ней — Safari попробует открыть адрес напрямую.</p>
 <div class="buttons">
-<div><button type="button" onclick="selectStream(this)" data-name="Kvant Telecom — ТНТ" data-url="http://switch.tv.kvant-telecom.ru/tnt/index.m3u8">Kvant Telecom — ТНТ</button><a class="direct" href="http://switch.tv.kvant-telecom.ru/tnt/index.m3u8">Открыть поток отдельно</a></div>
-<div><button type="button" onclick="selectStream(this)" data-name="Kvant Telecom — ТНТ HD" data-url="http://switch.tv.kvant-telecom.ru/tnt_HD/index.m3u8">Kvant Telecom — ТНТ HD</button><a class="direct" href="http://switch.tv.kvant-telecom.ru/tnt_HD/index.m3u8">Открыть поток отдельно</a></div>
-<div><button type="button" onclick="selectStream(this)" data-name="ТНТ HD — список MaximKiselev" data-url="http://178.217.72.66:8080/TNT_HD/index.m3u8">ТНТ HD — список MaximKiselev</button><a class="direct" href="http://178.217.72.66:8080/TNT_HD/index.m3u8">Открыть поток отдельно</a></div>
-<div><button type="button" onclick="selectStream(this)" data-name="ТНТ International — список MaximKiselev" data-url="http://178.134.1.158:8081/tnt/index.m3u8">ТНТ International — список MaximKiselev</button><a class="direct" href="http://178.134.1.158:8081/tnt/index.m3u8">Открыть поток отдельно</a></div>
+<div><button type="button" onclick="selectStream(this)" data-name="ТНТ — moobl.ru" data-url="http://moobl.ru/hls/TNT.m3u8">ТНТ — moobl.ru</button><a class="direct" href="http://moobl.ru/hls/TNT.m3u8">Открыть поток отдельно</a></div>
+<div><button type="button" onclick="selectStream(this)" data-name="ТНТ HD — moobl.ru" data-url="http://moobl.ru/hls/TNT_hd.m3u8">ТНТ HD — moobl.ru</button><a class="direct" href="http://moobl.ru/hls/TNT_hd.m3u8">Открыть поток отдельно</a></div>
+<div><button type="button" onclick="selectStream(this)" data-name="ТНТ SD — iptv-checker" data-url="http://188.190.222.53/THT/index.m3u8">ТНТ SD — iptv-checker</button><a class="direct" href="http://188.190.222.53/THT/index.m3u8">Открыть поток отдельно</a></div>
+<div><button type="button" onclick="selectStream(this)" data-name="ТНТ — Калуга (региональный)" data-url="http://62.148.131.230:8802/hls/CH_R01_TNT/variant.m3u8?version=2">ТНТ — Калуга (региональный)</button><a class="direct" href="http://62.148.131.230:8802/hls/CH_R01_TNT/variant.m3u8?version=2">Открыть поток отдельно</a></div>
+<div><button type="button" onclick="selectStream(this)" data-name="ТНТ — Орёл (региональный)" data-url="http://95.107.47.198:8802/hls/CH_R01_TNT/variant.m3u8?version=2">ТНТ — Орёл (региональный)</button><a class="direct" href="http://95.107.47.198:8802/hls/CH_R01_TNT/variant.m3u8?version=2">Открыть поток отдельно</a></div>
+<div><button type="button" onclick="selectStream(this)" data-name="ТНТ — Тамбов (региональный)" data-url="http://78.132.130.38:8802/hls/CH_R01_TNT/variant.m3u8?version=2">ТНТ — Тамбов (региональный)</button><a class="direct" href="http://78.132.130.38:8802/hls/CH_R01_TNT/variant.m3u8?version=2">Открыть поток отдельно</a></div>
 </div>
 <div class="player">
 <video id="video" controls playsinline webkit-playsinline preload="none"></video>
 </div>
 <div id="status">Нажми «Выбрать» или открой поток отдельно.</div>
-<p>Новые адреса взяты из открытых IPTV-плейлистов. Они не проверены на самом iPad и могут быть недоступны, устаревшими или требовать доступа из сети провайдера.</p>
+<p>Новые адреса взяты из нескольких открытых IPTV-плейлистов. Региональные варианты могут быть доступны только в сети соответствующего оператора. Потоки не проверены на самом iPad.</p>
 <script>
 function selectStream(button) {
   var video = document.getElementById('video');
