@@ -10,7 +10,123 @@ for c in channels:
     folder = ROOT / "channels" / c["id"]
     assets = folder / "Assets.xcassets" / "AppIcon.appiconset"
     assets.mkdir(parents=True, exist_ok=True)
-    (folder / "PlayerViewController.swift").write_text("import UIKit\nimport AVFoundation\n\n@UIApplicationMain\nfinal class AppDelegate: UIResponder, UIApplicationDelegate {\n    var window: UIWindow?\n    func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {\n        let w = UIWindow(frame: UIScreen.main.bounds)\n        w.rootViewController = PlayerViewController()\n        w.makeKeyAndVisible()\n        window = w\n        return true\n    }\n    func application(_ application: UIApplication, supportedInterfaceOrientationsFor window: UIWindow?) -> UIInterfaceOrientationMask { return .landscape }\n}\n\nfinal class PlayerViewController: UIViewController {\n    private let streamURL = \"__URL__\"\n    private let channelName = \"__NAME__\"\n    private var player: AVPlayer?\n    private var playerLayer: AVPlayerLayer?\n    private var observedItem: AVPlayerItem?\n    private var retryScheduled = false\n    private let message = UILabel()\n    override var prefersStatusBarHidden: Bool { return true }\n\n    override func viewDidLoad() {\n        super.viewDidLoad()\n        view.backgroundColor = .black\n        UIApplication.shared.isIdleTimerDisabled = true\n        message.textColor = .white\n        message.textAlignment = .center\n        message.numberOfLines = 0\n        message.font = UIFont.systemFont(ofSize: 19, weight: .medium)\n        message.text = channelName + \"\\nПодключение к эфиру…\"\n        message.translatesAutoresizingMaskIntoConstraints = false\n        view.addSubview(message)\n        NSLayoutConstraint.activate([\n            message.centerXAnchor.constraint(equalTo: view.centerXAnchor),\n            message.centerYAnchor.constraint(equalTo: view.centerYAnchor),\n            message.leadingAnchor.constraint(greaterThanOrEqualTo: view.leadingAnchor, constant: 24),\n            message.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor, constant: -24)\n        ])\n        do {\n            try AVAudioSession.sharedInstance().setCategory(AVAudioSessionCategoryPlayback)\n            try AVAudioSession.sharedInstance().setActive(true)\n        } catch { }\n    }\n\n    override func viewDidAppear(_ animated: Bool) {\n        super.viewDidAppear(animated)\n        if player == nil { startStream() }\n    }\n\n    override func viewDidLayoutSubviews() {\n        super.viewDidLayoutSubviews()\n        playerLayer?.frame = view.bounds\n    }\n\n    private func startStream() {\n        guard let url = URL(string: streamURL) else { message.text = \"Неверный адрес трансляции\"; return }\n        retryScheduled = false\n        message.isHidden = false\n        message.text = channelName + \"\\nПодключение к эфиру…\"\n        let item = AVPlayerItem(url: url)\n        let p = AVPlayer(playerItem: item)\n        let layer = AVPlayerLayer(player: p)\n        layer.videoGravity = .resizeAspect\n        view.layer.insertSublayer(layer, at: 0)\n        layer.frame = view.bounds\n        player = p\n        playerLayer = layer\n        observedItem = item\n        item.addObserver(self, forKeyPath: \"status\", options: [.initial, .new], context: nil)\n        NotificationCenter.default.addObserver(self, selector: #selector(stalled), name: NSNotification.Name.AVPlayerItemPlaybackStalled, object: item)\n        NotificationCenter.default.addObserver(self, selector: #selector(failed), name: NSNotification.Name.AVPlayerItemFailedToPlayToEndTime, object: item)\n        p.play()\n    }\n\n    override func observeValue(forKeyPath keyPath: String?, of object: Any?, change: [NSKeyValueChangeKey: Any]?, context: UnsafeMutableRawPointer?) {\n        guard keyPath == \"status\", let item = object as? AVPlayerItem else {\n            super.observeValue(forKeyPath: keyPath, of: object, change: change, context: context)\n            return\n        }\n        if item.status == .readyToPlay { message.isHidden = true; player?.play() }\n        else if item.status == .failed { reconnect() }\n    }\n\n    @objc private func stalled() { reconnect() }\n    @objc private func failed() { reconnect() }\n\n    private func reconnect() {\n        if retryScheduled { return }\n        retryScheduled = true\n        message.isHidden = false\n        message.text = \"Нет сигнала. Повторное подключение…\"\n        DispatchQueue.main.asyncAfter(deadline: .now() + 5.0) { [weak self] in\n            guard let self = self else { return }\n            self.removeItemObserver()\n            self.player?.pause()\n            self.playerLayer?.removeFromSuperlayer()\n            self.player = nil\n            self.playerLayer = nil\n            self.startStream()\n        }\n    }\n\n    private func removeItemObserver() {\n        if let item = observedItem {\n            item.removeObserver(self, forKeyPath: \"status\")\n            observedItem = nil\n        }\n    }\n\n    deinit {\n        if let item = observedItem { item.removeObserver(self, forKeyPath: \"status\") }\n        NotificationCenter.default.removeObserver(self)\n        UIApplication.shared.isIdleTimerDisabled = false\n    }\n}".replace("__URL__", "https://zabava-htlive.cdn.ngenix.net/hls/" + c["channel"] + "/variant.m3u8").replace("__NAME__", c["name"]).replace("__SHORT__", c["short"]), encoding="utf-8")
+    source = r"""#import <UIKit/UIKit.h>
+#import <AVFoundation/AVFoundation.h>
+
+@interface PlayerViewController : UIViewController
+@property(nonatomic,strong) AVPlayer *player;
+@property(nonatomic,strong) AVPlayerLayer *playerLayer;
+@property(nonatomic,strong) AVPlayerItem *item;
+@property(nonatomic,strong) UILabel *message;
+@property(nonatomic,copy) NSString *streamURL;
+@property(nonatomic,copy) NSString *channelName;
+@property(nonatomic,assign) BOOL retryScheduled;
+@end
+
+@implementation PlayerViewController
+- (void)viewDidLoad {
+    [super viewDidLoad];
+    self.view.backgroundColor = [UIColor blackColor];
+    self.streamURL = @"__URL__";
+    self.channelName = @"__NAME__";
+    [UIApplication sharedApplication].idleTimerDisabled = YES;
+    self.message = [[UILabel alloc] initWithFrame:CGRectZero];
+    self.message.textColor = [UIColor whiteColor];
+    self.message.textAlignment = NSTextAlignmentCenter;
+    self.message.numberOfLines = 0;
+    self.message.font = [UIFont systemFontOfSize:19 weight:UIFontWeightMedium];
+    self.message.text = [NSString stringWithFormat:@"%@\\nПодключение к эфиру…", self.channelName];
+    self.message.translatesAutoresizingMaskIntoConstraints = NO;
+    [self.view addSubview:self.message];
+    [NSLayoutConstraint activateConstraints:@[
+        [self.message.centerXAnchor constraintEqualToAnchor:self.view.centerXAnchor],
+        [self.message.centerYAnchor constraintEqualToAnchor:self.view.centerYAnchor],
+        [self.message.leadingAnchor constraintGreaterThanOrEqualToAnchor:self.view.leadingAnchor constant:24],
+        [self.message.trailingAnchor constraintLessThanOrEqualToAnchor:self.view.trailingAnchor constant:-24]
+    ]];
+    NSError *error = nil;
+    [[AVAudioSession sharedInstance] setCategory:AVAudioSessionCategoryPlayback error:&error];
+    [[AVAudioSession sharedInstance] setActive:YES error:&error];
+}
+- (BOOL)prefersStatusBarHidden { return YES; }
+- (void)viewDidAppear:(BOOL)animated {
+    [super viewDidAppear:animated];
+    if (!self.player) [self startStream];
+}
+- (void)viewDidLayoutSubviews {
+    [super viewDidLayoutSubviews];
+    self.playerLayer.frame = self.view.bounds;
+}
+- (void)startStream {
+    self.retryScheduled = NO;
+    self.message.hidden = NO;
+    self.message.text = [NSString stringWithFormat:@"%@\\nПодключение к эфиру…", self.channelName];
+    NSURL *url = [NSURL URLWithString:self.streamURL];
+    if (!url) { self.message.text = @"Неверный адрес трансляции"; return; }
+    self.item = [AVPlayerItem playerItemWithURL:url];
+    self.player = [AVPlayer playerWithPlayerItem:self.item];
+    self.playerLayer = [AVPlayerLayer playerLayerWithPlayer:self.player];
+    self.playerLayer.videoGravity = AVLayerVideoGravityResizeAspect;
+    self.playerLayer.frame = self.view.bounds;
+    [self.view.layer insertSublayer:self.playerLayer atIndex:0];
+    [self.item addObserver:self forKeyPath:@"status" options:NSKeyValueObservingOptionInitial|NSKeyValueObservingOptionNew context:NULL];
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(reconnect) name:AVPlayerItemPlaybackStalledNotification object:self.item];
+    [[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(reconnect) name:AVPlayerItemFailedToPlayToEndTimeNotification object:self.item];
+    [self.player play];
+}
+- (void)observeValueForKeyPath:(NSString *)keyPath ofObject:(id)object change:(NSDictionary *)change context:(void *)context {
+    if ([keyPath isEqualToString:@"status"] && object == self.item) {
+        AVPlayerItemStatus status = self.item.status;
+        if (status == AVPlayerItemStatusReadyToPlay) { self.message.hidden = YES; [self.player play]; }
+        else if (status == AVPlayerItemStatusFailed) [self reconnect];
+    } else [super observeValueForKeyPath:keyPath ofObject:object change:change context:context];
+}
+- (void)reconnect {
+    if (self.retryScheduled) return;
+    self.retryScheduled = YES;
+    self.message.hidden = NO;
+    self.message.text = @"Нет сигнала. Повторное подключение…";
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(5 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        [self removeItemObserver];
+        [self.player pause];
+        [self.playerLayer removeFromSuperlayer];
+        self.player = nil;
+        self.playerLayer = nil;
+        [self startStream];
+    });
+}
+- (void)removeItemObserver {
+    if (self.item) {
+        @try { [self.item removeObserver:self forKeyPath:@"status"]; } @catch (NSException *exception) {}
+        self.item = nil;
+    }
+}
+- (void)dealloc {
+    [self removeItemObserver];
+    [[NSNotificationCenter defaultCenter] removeObserver:self];
+    [UIApplication sharedApplication].idleTimerDisabled = NO;
+}
+@end
+
+@interface AppDelegate : UIResponder <UIApplicationDelegate>
+@property(nonatomic,strong) UIWindow *window;
+@end
+@implementation AppDelegate
+- (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions {
+    self.window = [[UIWindow alloc] initWithFrame:[UIScreen mainScreen].bounds];
+    self.window.rootViewController = [[PlayerViewController alloc] init];
+    [self.window makeKeyAndVisible];
+    return YES;
+}
+- (UIInterfaceOrientationMask)application:(UIApplication *)application supportedInterfaceOrientationsForWindow:(UIWindow *)window {
+    return UIInterfaceOrientationMaskLandscape;
+}
+@end
+int main(int argc, char * argv[]) {
+    @autoreleasepool { return UIApplicationMain(argc, argv, nil, NSStringFromClass([AppDelegate class])); }
+}
+""".replace("__URL__", "https://zabava-htlive.cdn.ngenix.net/hls/" + c["channel"] + "/variant.m3u8").replace("__NAME__", c["name"])
+    (folder / "main.m").write_text(source, encoding="utf-8")
     (assets / "Contents.json").write_text(json.dumps({"images":[{"filename":"AppIcon.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"author":"xcode","version":1}},ensure_ascii=False,indent=2),encoding="utf-8")
     plist = """<?xml version="1.0" encoding="UTF-8"?>\n<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n<plist version="1.0"><dict><key>CFBundleDisplayName</key><string>""" + html.escape(c["name"]) + """</string><key>UILaunchScreen</key><dict/><key>UISupportedInterfaceOrientations</key><array><string>UIInterfaceOrientationLandscapeLeft</string><string>UIInterfaceOrientationLandscapeRight</string></array></dict></plist>\n"""
     (folder / "Info.plist").write_text(plist, encoding="utf-8")
