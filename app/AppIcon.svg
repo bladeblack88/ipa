@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+ <radialGradient id="bg" cx="50%" cy="42%" r="72%"><stop offset="0" stop-color="#3b0909"/><stop offset="1" stop-color="#09090b"/></radialGradient>
+ <linearGradient id="pepper" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ff7770"/><stop offset=".28" stop-color="#ff1717"/><stop offset=".68" stop-color="#c90012"/><stop offset="1" stop-color="#69000b"/></linearGradient>
+ <linearGradient id="stem" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c8ff52"/><stop offset=".5" stop-color="#38bd16"/><stop offset="1" stop-color="#14630b"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="26"/></filter>
+</defs>
+<rect width="1024" height="1024" rx="220" fill="url(#bg)"/>
+<ellipse cx="530" cy="570" rx="330" ry="310" fill="#ed1010" opacity=".22" filter="url(#shadow)"/>
+<path d="M624 285 C700 212 688 120 766 93 C817 75 860 98 876 132 C825 126 795 149 793 195 C790 242 833 264 861 293 C818 311 775 315 727 301 C690 291 660 289 624 285Z" fill="url(#stem)" stroke="#164d0b" stroke-width="16" stroke-linejoin="round"/>
+<path d="M696 294 C620 266 546 287 501 354 C449 431 463 539 398 637 C346 714 238 762 170 810 C113 850 111 905 161 916 C236 933 327 868 424 855 C566 837 707 765 798 663 C883 567 901 451 846 369 C811 318 757 302 696 294Z" fill="url(#pepper)" stroke="#ff5148" stroke-width="15"/>
+<path d="M652 337 C577 327 542 390 546 473 C549 568 470 685 367 758" fill="none" stroke="#ffb0a5" stroke-width="34" stroke-linecap="round" opacity=".42"/>
+<path d="M822 391 C867 489 812 627 718 718" fill="none" stroke="#ff8a75" stroke-width="16" stroke-linecap="round" opacity=".25"/>
+</svg>
