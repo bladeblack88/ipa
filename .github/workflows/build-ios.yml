@@ -40,7 +40,22 @@ jobs:
             -sdk iphoneos -destination 'generic/platform=iOS' \
             -archivePath build/PeretsTV.xcarchive \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO archive
-      - name: Package unsigned IPA
+      - name: Fake-sign app for AppSync Unified
+        run: |
+          set -euo pipefail
+          brew install ldid
+          APP="build/PeretsTV.xcarchive/Products/Applications/PeretsTV.app"
+          test -d "$APP"
+          # AppSync Unified accepts fakesigned packages; a completely unsigned
+          # archive can be rejected by iOS 12 before AppSync can install it.
+          while IFS= read -r -d '' file; do
+            if file "$file" | grep -q 'Mach-O'; then
+              echo "Fakesigning: $file"
+              ldid -S "$file"
+            fi
+          done < <(find "$APP" -type f -print0)
+          ldid -e "$APP/PeretsTV" >/dev/null
+      - name: Package fakesigned IPA
         run: |
           set -e
           mkdir -p build/Payload
