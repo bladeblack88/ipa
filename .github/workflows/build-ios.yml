@@ -13,11 +13,21 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: peretstv-ios-build
+  cancel-in-progress: false
+
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-14
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+      - name: Show build environment
+        run: |
+          sw_vers
+          xcodebuild -version
+          xcodebuild -showsdks
       - name: Install XcodeGen
         run: brew install xcodegen
       - name: Generate Xcode project
