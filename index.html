@@ -2,25 +2,39 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#111111">
-<title>ПЕРЕЦ TV — скачать</title>
+<title>ТВ для iPad — скачать приложения</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:#111;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-main{width:min(100%,440px);padding:34px 25px;text-align:center;background:#1d1d1f;border:1px solid #383838;border-radius:22px}
-h1{margin:0;color:#ff5038;font-size:42px;font-weight:900;letter-spacing:-1.5px}
-p{color:#c5c5c5;line-height:1.55}
-a{display:block;margin:25px 0 14px;padding:17px 14px;border-radius:13px;background:#ed4933;color:#fff;text-decoration:none;font-size:19px;font-weight:800}
-small{display:block;color:#999;line-height:1.5}
+body{margin:0;min-height:100vh;padding:24px 16px;background:#101014;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{width:min(100%,520px);margin:7vh auto;padding:26px 20px;background:#1b1b22;border:1px solid #34343e;border-radius:22px}
+h1{text-align:center;font-size:29px;margin:0 0 8px}
+.intro{text-align:center;color:#aaa;margin:0 0 25px;line-height:1.5}
+.app{padding:18px;margin:14px 0;background:#25252e;border:1px solid #3b3b47;border-radius:16px}
+.row{display:flex;align-items:center;gap:14px}
+.icon{width:58px;height:58px;flex:0 0 58px;border-radius:13px;display:grid;place-items:center;font-size:26px;font-weight:900}
+.pepper{background:#bd2e27}.tnt{background:#183eaa;color:#ffd65a}
+h2{font-size:20px;margin:0 0 4px}
+.meta{font-size:13px;color:#aaa}
+a.download{display:block;text-align:center;margin-top:16px;padding:15px 12px;border-radius:12px;background:#e64b37;color:#fff;text-decoration:none;font-weight:800;font-size:17px}
+.tntlink{background:#2456c7!important}
+.note{font-size:12px;line-height:1.55;color:#999;text-align:center;margin:20px 4px 0}
 </style>
 </head>
 <body>
 <main>
-<h1>ПЕРЕЦ TV</h1>
-<p>Приложение для iPad mini 2 · iOS 12</p>
-<a href="https://github.com/bladeblack88/ipa/releases/download/latest/PeretsTV-unsigned.ipa">⬇ Скачать ПЕРЕЦ TV</a>
-<small>Загрузка IPA напрямую. Для установки нужны jailbreak и AppSync Unified.</small>
+<h1>Приложения для iPad</h1>
+<p class="intro">Скачивание IPA для iPad mini 2 · iOS 12</p>
+<section class="app">
+<div class="row"><div class="icon pepper">🌶</div><div><h2>ПЕРЕЦ TV</h2><div class="meta">Полноэкранный эфир · iOS 12+</div></div></div>
+<a class="download" href="https://github.com/bladeblack88/ipa/releases/download/latest/PeretsTV-unsigned.ipa">⬇ Скачать ПЕРЕЦ TV</a>
+</section>
+<section class="app">
+<div class="row"><div class="icon tnt">ТНТ</div><div><h2>ТНТ</h2><div class="meta">Эфир Zabava / NGENIX · iOS 12+</div></div></div>
+<a class="download tntlink" href="https://github.com/bladeblack88/ipa/releases/download/latest/TNTTV-unsigned.ipa">⬇ Скачать ТНТ</a>
+</section>
+<p class="note">Файлы IPA не подписаны. Для установки на устройство с джейлбрейком требуется AppSync Unified и совместимый установщик, например Filza. После нажатия на загрузку откройте IPA через установщик.<br><br>Если загрузка не начинается, нажмите и удерживайте ссылку и выберите «Загрузить файл по ссылке».</p>
 </main>
 </body>
 </html>
