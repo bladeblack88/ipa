@@ -7,7 +7,7 @@
   <key>CFBundleName</key><string>PeretsTV</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>1.0</string>
-  <key>CFBundleVersion</key><string>1</string>
+  <key>CFBundleVersion</key><string>2</string>
   <key>LSRequiresIPhoneOS</key><true/>
   <key>UILaunchScreen</key><dict/>
   <key>UISupportedInterfaceOrientations</key>
@@ -15,6 +15,6 @@
     <string>UIInterfaceOrientationLandscapeLeft</string>
     <string>UIInterfaceOrientationLandscapeRight</string>
   </array>
-  <key>PERETS_STREAM_URL</key><string>REPLACE_WITH_LICENSED_HTTPS_M3U8_URL</string>
+  <key>PERETS_STREAM_URL</key><string>https://zabava-htlive.cdn.ngenix.net/hls/CH_PERETZ/variant.m3u8</string>
 </dict>
 </plist>
