@@ -4,59 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#111111">
-<title>Тест HD-потоков</title>
+<title>ТНТ — прямой эфир</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:16px;background:#111;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{margin:0;padding:12px;background:#111;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 main{max-width:760px;margin:0 auto}
-h1{font-size:25px;margin:4px 0 16px}
-#buttons{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px}
-button{padding:14px 9px;border:0;border-radius:9px;background:#30333a;color:#fff;font-size:14px;font-weight:600}
-button:active{background:#e32932}
-video{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:10px}
-#status{font-size:13px;color:#bbb;margin:10px 2px;min-height:18px}
-@media(max-width:420px){#buttons{grid-template-columns:1fr}}
+h1{font-size:23px;margin:4px 0 12px}
+.player{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+a{display:block;margin:12px 2px;color:#8ab4ff;font-size:15px}
 </style>
 </head>
 <body>
 <main>
-<h1>Тест HD-потоков</h1>
-<div id="buttons">
-<button data-stream="https://ireplay.tv/test/hd_blender.m3u8">iReplay · 1080p</button>
-<button data-stream="https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8">Mux · до 1080p</button>
-<button data-stream="https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_ts/master.m3u8">Apple · MPEG-TS</button>
-<button data-stream="https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8">Apple · fMP4</button>
-<button data-stream="https://cdn.jwplayer.com/manifests/pZxWPRg4.m3u8">JW Player · HD</button>
-<button data-stream="https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8">Tears of Steel · HD</button>
-<button data-stream="https://demo.unified-streaming.com/k8s/live/stable/live.isml/.m3u8">Unified · Live</button>
+<h1>ТНТ — прямой эфир</h1>
+<div class="player">
+<iframe src="https://garden-tv.mobi/embed/TNT.ru" title="ТНТ — прямой эфир" allowfullscreen loading="eager"></iframe>
 </div>
-<video id="video" controls playsinline webkit-playsinline preload="none"></video>
-<div id="status" role="status" aria-live="polite">Нажми кнопку, чтобы запустить поток.</div>
+<a href="https://garden-tv.mobi/ru/channel/TNT.ru" target="_blank" rel="noopener">Если видео не запускается — открыть эфир на Garden TV</a>
 </main>
-<script>
-(()=>{
- const video=document.getElementById('video');
- const status=document.getElementById('status');
- const say=t=>status.textContent=t;
- document.querySelectorAll('button[data-stream]').forEach(button=>{
-  button.addEventListener('click',()=>{
-   video.pause();
-   video.removeAttribute('src');
-   video.load();
-   video.src=button.dataset.stream;
-   video.load();
-   say('Загружаю: '+button.textContent);
-   video.play().catch(()=>say('Нажми Play на видео. Если не запускается, поток может быть недоступен или несовместим с устройством.'));
-  });
- });
- video.addEventListener('playing',()=>say('Воспроизведение идёт.'));
- video.addEventListener('waiting',()=>say('Загрузка…'));
- video.addEventListener('error',()=>{
-  const e=video.error;
-  const messages={2:'Ошибка сети',3:'Не поддерживается кодек или формат',4:'Поток недоступен или формат не поддерживается'};
-  say(e?(messages[e.code]||'Ошибка воспроизведения'):'Ошибка воспроизведения');
- });
-})();
-</script>
 </body>
 </html>
