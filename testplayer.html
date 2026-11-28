@@ -10,18 +10,23 @@
 body{margin:0;padding:12px;background:#111;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 main{max-width:760px;margin:0 auto}
 h1{font-size:23px;margin:4px 0 12px}
-.player{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}
-iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-a{display:block;margin:12px 2px;color:#8ab4ff;font-size:15px}
+.player{width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}
+video{width:100%;height:100%;display:block;background:#000}
+a{display:block;margin:14px 2px;color:#8ab4ff;font-size:15px}
+p{font-size:13px;color:#aaa;line-height:1.4}
 </style>
 </head>
 <body>
 <main>
 <h1>ТНТ — прямой эфир</h1>
 <div class="player">
-<iframe src="https://garden-tv.mobi/embed/TNT.ru" title="ТНТ — прямой эфир" allowfullscreen loading="eager"></iframe>
+<video controls playsinline webkit-playsinline preload="none">
+<source src="https://streaming.goodstream.cyou/live/38.m3u8" type="application/vnd.apple.mpegurl">
+</video>
 </div>
-<a href="https://garden-tv.mobi/ru/channel/TNT.ru" target="_blank" rel="noopener">Если видео не запускается — открыть эфир на Garden TV</a>
+<a href="https://tvatlas.app/channel/TNT.ru" target="_blank" rel="noopener">Альтернативный плеер ТНТ — TVAtlas</a>
+<a href="https://vits.tv/ru/tv/tnt/" target="_blank" rel="noopener">Альтернативный плеер ТНТ — VitsTV</a>
+<p>Если прямой поток не открывается, попробуй альтернативный плеер. Доступность сторонних трансляций может меняться.</p>
 </main>
 </body>
 </html>
