@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<title>Тест потоков — HLS Player</title>
+<style>
+:root{color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#101114;color:#f5f5f5}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;justify-content:center;padding:24px 14px}
+main{width:min(920px,100%)}h1{font-size:clamp(24px,5vw,36px);margin:8px 0}.sub{color:#aaa;margin:0 0 22px}
+.panel{background:#1b1d22;border:1px solid #333740;border-radius:16px;padding:16px;margin-bottom:16px}
+label{display:block;font-size:14px;color:#c5c7ce;margin-bottom:8px}
+input{width:100%;padding:14px;border:1px solid #555b66;border-radius:10px;background:#0d0e11;color:white;font-size:16px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+button{border:0;border-radius:10px;padding:12px 18px;font-size:15px;font-weight:650;background:#e32932;color:white}
+button.secondary{background:#343740;color:#fff}
+video{width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;display:block}
+#status{margin:12px 2px 0;color:#d4d5da;font-size:14px;min-height:20px;overflow-wrap:anywhere}
+.hint{font-size:13px;color:#9da1ab;line-height:1.5;margin:12px 2px 0}
+</style>
+</head>
+<body><main>
+<h1>Тест потоков</h1>
+<p class="sub">Проверка прямых HLS-ссылок (.m3u8) в Safari</p>
+<section class="panel">
+<label for="stream">Ссылка на видеопоток</label>
+<input id="stream" type="url" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="https://example.com/live/playlist.m3u8">
+<div class="actions">
+<button id="play">Открыть поток</button>
+<button class="secondary" id="stop">Остановить</button>
+<button class="secondary" id="clear">Очистить</button>
+</div>
+<p class="hint">Вставьте полный адрес HTTP или HTTPS. Для теста нужен прямой адрес потока, а не ссылка на сайт или страницу телеканала.</p>
+</section>
+<section class="panel">
+<video id="video" controls playsinline webkit-playsinline preload="none"></video>
+<div id="status" role="status" aria-live="polite">Ожидаю ссылку.</div>
+</section>
+<p class="hint">Важно: Safari на iOS обычно умеет воспроизводить HLS напрямую. Если поток защищён DRM, требует авторизации, блокирует ваш регион или использует неподдерживаемый кодек, он может не запуститься. Страница не обходит такие ограничения.</p>
+</main>
+<script>
+(()=> {
+ const input=document.getElementById('stream'), video=document.getElementById('video'), status=document.getElementById('status');
+ const say=t=>status.textContent=t;
+ try{input.value=localStorage.getItem('hls-test-url')||'';}catch(e){}
+ document.getElementById('play').addEventListener('click',async()=>{
+   const raw=input.value.trim();
+   let u;try{u=new URL(raw);}catch(e){say('Введите корректный полный URL потока.');return;}
+   if(!['http:','https:'].includes(u.protocol)){say('Поддерживаются только HTTP и HTTPS ссылки.');return;}
+   try{localStorage.setItem('hls-test-url',raw);}catch(e){}
+   video.pause();video.removeAttribute('src');video.load();
+   video.src=raw;video.load();say('Загружаю поток…');
+   try{await video.play();say('Воспроизведение запущено.');}
+   catch(e){say('Поток загружен, но запуск не удался: '+(e.message||e.name)+'. Нажмите Play на видео или проверьте ссылку.');}
+ });
+ document.getElementById('stop').addEventListener('click',()=>{video.pause();say('Воспроизведение остановлено.');});
+ document.getElementById('clear').addEventListener('click',()=>{input.value='';video.pause();video.removeAttribute('src');video.load();try{localStorage.removeItem('hls-test-url');}catch(e){}say('Ссылка очищена.');});
+ video.addEventListener('loadstart',()=>say('Подключаюсь к потоку…'));
+ video.addEventListener('loadedmetadata',()=>say('Поток найден. Длительность: '+(Number.isFinite(video.duration)?Math.round(video.duration)+' сек.':'прямой эфир')+'.'));
+ video.addEventListener('playing',()=>say('Идёт воспроизведение.'));
+ video.addEventListener('waiting',()=>say('Буферизация…'));
+ video.addEventListener('stalled',()=>say('Поток временно не передаёт данные.'));
+ video.addEventListener('ended',()=>say('Воспроизведение завершено.'));
+ video.addEventListener('error',()=>{const e=video.error;const map={1:'загрузка отменена',2:'сетевая ошибка',3:'ошибка декодирования или неподдерживаемый кодек',4:'формат или источник не поддерживается'};say('Ошибка: '+(e?(map[e.code]||('код '+e.code)):'неизвестная ошибка')+'.');});
+})();
+</script>
+</body></html>
