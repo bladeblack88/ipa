@@ -1,20 +1,59 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101010"><title>ПЕРЕЦ TV</title>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101010">
+<title>ПЕРЕЦ TV — тест потоков</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#101010;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;display:grid;place-items:center;padding:22px}
-main{width:min(100%,520px);text-align:center;background:#1b1b1b;border:1px solid #333;border-radius:24px;padding:32px 24px;box-shadow:0 20px 60px #0008}
-h1{font-size:clamp(44px,12vw,72px);font-weight:900;letter-spacing:-3px;color:#ff5438;margin:0}.sub{color:#aaa;margin:8px 0 26px}
-.screen{aspect-ratio:16/9;background:#080808;border:1px solid #383838;border-radius:14px;display:grid;place-items:center;margin-bottom:22px;color:#aaa}
-a{display:block;text-decoration:none;background:#ef4c32;color:#fff;font-weight:800;padding:17px 20px;border-radius:12px}
-a.disabled{background:#444;color:#bbb;pointer-events:none}small{display:block;color:#888;line-height:1.6;margin-top:18px}
-</style></head><body><main>
-<h1>ПЕРЕЦ TV</h1><p class="sub">Для iPad mini 2 · iOS 12.5.8</p>
-<div class="screen">Полноэкранный прямой эфир</div>
-<a id="download" class="disabled" href="#" aria-disabled="true">IPA ПОКА НЕ ОПУБЛИКОВАН</a>
-<small id="status">Кнопка станет активной после сборки и публикации подписанного IPA в GitHub Releases.</small>
-</main><script>
-fetch('https://api.github.com/repos/bladeblack88/ipa/releases/latest')
-.then(r=>{if(!r.ok)throw new Error('no release');return r.json()})
-.then(release=>{const asset=release.assets.find(a=>a.name.toLowerCase().endsWith('.ipa'));if(!asset)throw new Error('no ipa');const a=document.getElementById('download');a.href=asset.browser_download_url;a.classList.remove('disabled');a.removeAttribute('aria-disabled');a.textContent='СКАЧАТЬ ПРИЛОЖЕНИЕ IPA';document.getElementById('status').textContent='Версия '+release.tag_name+' · '+asset.name;})
-.catch(()=>{});
-</script></body></html>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#101010;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;display:grid;place-items:center;padding:18px}
+main{width:min(100%,760px);background:#1b1b1b;border:1px solid #333;border-radius:22px;padding:24px;box-shadow:0 20px 60px #0008}
+h1{font-size:clamp(38px,10vw,62px);font-weight:900;letter-spacing:-2px;color:#ff5438;margin:0;text-align:center}.sub{text-align:center;color:#aaa;margin:4px 0 22px}
+.player{width:100%;aspect-ratio:16/9;background:#050505;border:1px solid #444;border-radius:12px;display:block;margin:0 0 14px}
+.status{min-height:44px;background:#111;border-radius:9px;padding:12px;color:#bbb;font-size:14px;line-height:1.5;margin:12px 0 18px}
+label{display:block;color:#ddd;font-size:14px;margin:12px 0 7px}input{width:100%;padding:13px;border-radius:9px;border:1px solid #555;background:#101010;color:#fff;font-size:14px}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}button{border:0;border-radius:9px;padding:13px 15px;background:#ef4c32;color:#fff;font-weight:750;font-size:14px;cursor:pointer}button.secondary{background:#383838}button:disabled{opacity:.5}
+small{display:block;color:#888;line-height:1.55;margin-top:18px}
+</style>
+</head>
+<body><main>
+<h1>ПЕРЕЦ TV</h1><p class="sub">Тестирование прямых HLS-потоков · iPad / iPhone</p>
+<video id="video" class="player" controls playsinline webkit-playsinline preload="none"></video>
+<div id="status" class="status" role="status" aria-live="polite">Выбери источник или вставь свою ссылку .m3u8, затем нажми «Запустить».</div>
+<label for="stream">Адрес потока (HLS .m3u8)</label>
+<input id="stream" type="url" autocapitalize="off" autocomplete="url" spellcheck="false" placeholder="https://example.com/live/stream.m3u8">
+<div class="actions">
+<button type="button" class="secondary" data-url="https://cdn4.skygo.mn/live/disk1/Che/HLSv3-FTA/Che.m3u8">Источник 1 · HTTPS</button>
+<button type="button" class="secondary" data-url="http://stream.mcquack.net/121/index.m3u8">Источник 2 · HTTP</button>
+<button type="button" id="play">ЗАПУСТИТЬ</button>
+<button type="button" class="secondary" id="stop">Остановить</button>
+</div>
+<small>Плеер запускает поток только после нажатия кнопки. На iPad/iPhone Safari обычно поддерживает HLS напрямую. Некоторые HTTP-потоки могут блокироваться HTTPS-страницей (mixed content), а доступность каналов зависит от источника. Страница не проксирует и не сохраняет видео.</small>
+</main>
+<script>
+(function(){
+const video=document.getElementById('video');
+const field=document.getElementById('stream');
+const status=document.getElementById('status');
+function say(message){status.textContent=message;}
+document.querySelectorAll('[data-url]').forEach(function(button){
+button.addEventListener('click',function(){field.value=button.getAttribute('data-url');say('Выбран '+button.textContent+'. Нажми «ЗАПУСТИТЬ».');});
+});
+document.getElementById('play').addEventListener('click',function(){
+const url=field.value.trim();
+if(!url){say('Сначала вставь адрес потока .m3u8.');return;}
+if(!/^https?:\/\//i.test(url)){say('Нужен полный адрес, начинающийся с http:// или https://');return;}
+video.pause();video.removeAttribute('src');video.load();
+video.src=url;video.load();say('Подключаемся… ожидаем данные от потока.');
+const result=video.play();
+if(result&&typeof result.catch==='function')result.catch(function(error){say('Не удалось начать воспроизведение: '+error.message+'. Проверь ссылку и нажми запуск ещё раз.');});
+});
+document.getElementById('stop').addEventListener('click',function(){video.pause();video.removeAttribute('src');video.load();say('Воспроизведение остановлено.');});
+video.addEventListener('loadstart',function(){say('Запрос потока отправлен…');});
+video.addEventListener('waiting',function(){say('Буферизация… поток пока загружается.');});
+video.addEventListener('playing',function(){say('ВИДЕО ВОСПРОИЗВОДИТСЯ — источник отвечает.');});
+video.addEventListener('canplay',function(){say('Поток получен, видео готово к воспроизведению.');});
+video.addEventListener('error',function(){const e=video.error;const codes={1:'загрузка отменена',2:'сетевая ошибка',3:'ошибка декодирования',4:'формат или источник не поддерживается'};say('Ошибка плеера: '+(e?(codes[e.code]||('код '+e.code)):'неизвестная ошибка')+'. Возможны нерабочая ссылка, блокировка HTTP/HTTPS или несовместимый поток.');});
+})();
+</script>
+</body></html>
