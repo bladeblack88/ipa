@@ -1,0 +1,177 @@
+[
+  {
+    "id": "1tv",
+    "name": "Первый канал",
+    "short": "ПЕРВЫЙ",
+    "channel": "CH_1TVSD",
+    "color": "D62828"
+  },
+  {
+    "id": "russia1",
+    "name": "Россия 1",
+    "short": "РОССИЯ 1",
+    "channel": "CH_RUSSIA1",
+    "color": "2457A6"
+  },
+  {
+    "id": "matchtv",
+    "name": "Матч ТВ",
+    "short": "МАТЧ ТВ",
+    "channel": "CH_MATCHTV",
+    "color": "159447"
+  },
+  {
+    "id": "ntv",
+    "name": "НТВ",
+    "short": "НТВ",
+    "channel": "CH_NTV",
+    "color": "159B75"
+  },
+  {
+    "id": "5tv",
+    "name": "Пятый канал",
+    "short": "ПЯТЫЙ",
+    "channel": "CH_5TV",
+    "color": "3D659B"
+  },
+  {
+    "id": "russiak",
+    "name": "Россия К",
+    "short": "РОССИЯ К",
+    "channel": "CH_RUSSIAK",
+    "color": "6D4A9C"
+  },
+  {
+    "id": "russia24",
+    "name": "Россия 24",
+    "short": "РОССИЯ 24",
+    "channel": "CH_RUSSIA24",
+    "color": "236B9A"
+  },
+  {
+    "id": "karusel",
+    "name": "Карусель",
+    "short": "КАРУСЕЛЬ",
+    "channel": "CH_KARUSEL",
+    "color": "E56B24"
+  },
+  {
+    "id": "otr",
+    "name": "ОТР",
+    "short": "ОТР",
+    "channel": "CH_OTR",
+    "color": "257D72"
+  },
+  {
+    "id": "tvc",
+    "name": "ТВ Центр",
+    "short": "ТВ ЦЕНТР",
+    "channel": "CH_TVC",
+    "color": "4D5C9B"
+  },
+  {
+    "id": "ren",
+    "name": "РЕН ТВ",
+    "short": "РЕН ТВ",
+    "channel": "CH_RENTV",
+    "color": "4C4C4C"
+  },
+  {
+    "id": "spas",
+    "name": "Спас",
+    "short": "СПАС",
+    "channel": "CH_SPAS",
+    "color": "7D5B3D"
+  },
+  {
+    "id": "sts",
+    "name": "СТС",
+    "short": "СТС",
+    "channel": "CH_STS",
+    "color": "E34B39"
+  },
+  {
+    "id": "domashniy",
+    "name": "Домашний",
+    "short": "ДОМАШНИЙ",
+    "channel": "CH_DOMASHNIY",
+    "color": "A34B8B"
+  },
+  {
+    "id": "tv3",
+    "name": "ТВ-3",
+    "short": "ТВ-3",
+    "channel": "CH_TV3",
+    "color": "493C8F"
+  },
+  {
+    "id": "pyatnizza",
+    "name": "Пятница!",
+    "short": "ПЯТНИЦА",
+    "channel": "CH_PYATNIZZA",
+    "color": "E6A52C"
+  },
+  {
+    "id": "tnt",
+    "name": "ТНТ",
+    "short": "ТНТ",
+    "channel": "CH_TNT",
+    "color": "2456C7"
+  },
+  {
+    "id": "muztv",
+    "name": "Муз-ТВ",
+    "short": "МУЗ ТВ",
+    "channel": "CH_MUZTV",
+    "color": "B52B86"
+  },
+  {
+    "id": "2x2",
+    "name": "2x2",
+    "short": "2X2",
+    "channel": "CH_2X2",
+    "color": "343434"
+  },
+  {
+    "id": "tnt4",
+    "name": "ТНТ4",
+    "short": "ТНТ4",
+    "channel": "CH_TNT4",
+    "color": "B13B2D"
+  },
+  {
+    "id": "peretz",
+    "name": "Че!",
+    "short": "ЧЕ!",
+    "channel": "CH_PERETZ",
+    "color": "BD3028"
+  },
+  {
+    "id": "u",
+    "name": "Ю",
+    "short": "Ю",
+    "channel": "CH_U",
+    "color": "C33D78"
+  },
+  {
+    "id": "disney",
+    "name": "Дисней",
+    "short": "DISNEY",
+    "channel": "CH_DISNEY",
+    "color": "2874B9"
+  },
+  {
+    "id": "super",
+    "name": "Супер",
+    "short": "СУПЕР",
+    "channel": "CH_SUPER",
+    "color": "4E9D91"
+  },
+  {
+    "id": "stslove",
+    "name": "СТС Love",
+    "short": "СТС LOVE",
+    "channel": "CH_STSLOVE",
+    "color": "E85C9B"
+  }
+]
