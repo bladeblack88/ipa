@@ -42,3 +42,22 @@ targets:
         SWIFT_VERSION: "5.0"
         IPHONEOS_DEPLOYMENT_TARGET: "12.0"
         CODE_SIGN_STYLE: Automatic
+  TNTTV:
+    type: application
+    platform: iOS
+    deploymentTarget: "12.0"
+    sources:
+      - path: tnt
+        excludes:
+          - Info.plist
+    info:
+      path: tnt/Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: tv.tnt.player
+        PRODUCT_NAME: TNTTV
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "2"
+        SWIFT_VERSION: "5.0"
+        IPHONEOS_DEPLOYMENT_TARGET: "12.0"
+        CODE_SIGN_STYLE: Automatic
