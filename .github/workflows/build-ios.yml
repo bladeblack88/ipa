@@ -1,0 +1,32 @@
+name: Build iOS IPA
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate Xcode project
+        run: xcodegen generate
+      - name: Build unsigned app archive
+        run: |
+          xcodebuild -project PeretsTV.xcodeproj -scheme PeretsTV -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
+            -archivePath build/PeretsTV.xcarchive \
+            CODE_SIGNING_ALLOWED=NO archive
+      - name: Package unsigned app for inspection
+        run: |
+          mkdir -p build/Payload
+          cp -R build/PeretsTV.xcarchive/Products/Applications/PeretsTV.app build/Payload/
+          cd build && zip -r PeretsTV-unsigned.zip Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PeretsTV-unsigned-app
+          path: build/PeretsTV-unsigned.zip
