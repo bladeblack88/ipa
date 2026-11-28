@@ -1,93 +1,62 @@
 <!doctype html>
-<html lang="ru"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#111111"><title>Тест потоков — HLS Player</title>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111111">
+<title>Тест HD-потоков</title>
 <style>
-:root{color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#101114;color:#f5f5f5}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;justify-content:center;padding:22px 14px}
-main{width:min(960px,100%)}h1{font-size:clamp(25px,5vw,36px);margin:8px 0}.sub{color:#aaa;margin:0 0 20px}
-.panel{background:#1b1d22;border:1px solid #333740;border-radius:16px;padding:16px;margin-bottom:16px}
-.slot{display:grid;grid-template-columns: minmax(0,1fr) auto;gap:8px;align-items:end;padding:12px 0;border-bottom:1px solid #353841}
-.slot:last-child{border-bottom:0}.slot label{grid-column:1/-1;margin:0 0 -2px;color:#ddd;font-size:14px}
-input{width:100%;min-width:0;padding:13px;border:1px solid #555b66;border-radius:10px;background:#0d0e11;color:white;font-size:15px}
-button{border:0;border-radius:10px;padding:12px 16px;font-size:14px;font-weight:650;background:#e32932;color:white;white-space:nowrap}
-button.secondary{background:#343740;color:#fff}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
-video{width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;display:block}
-#status{margin:12px 2px 0;color:#d4d5da;font-size:14px;min-height:20px;overflow-wrap:anywhere}
-.hint{font-size:13px;color:#9da1ab;line-height:1.5;margin:12px 2px 0}
-@media(max-width:520px){.slot{grid-template-columns:1fr}.slot label{grid-column:auto}.slot button{width:100%}}
-</style></head>
-<body><main>
-<h1>Тест потоков</h1><p class="sub">Сохрани до пяти ссылок и переключайся между ними одной кнопкой.</p>
-<section class="panel"><h3 style="margin:0 0 8px">Готовые тестовые потоки</h3>
-<p class="hint" style="margin:0 0 10px">Нажми кнопку — поток сразу откроется в плеере.</p>
-<div id="presets" class="actions"></div>
-<p class="hint">FULL HD-кнопки дают до 1080p, если устройство и сеть поддерживают качество. iReplay 1080p — фиксированное разрешение; Mux, Apple и JW Player — адаптивные лестницы качества. Unified Streaming — отдельный live-тест.</p>
-</section>
-<section class="panel"><h3 style="margin:0 0 8px">Мои потоки</h3>
-<div id="slots"></div>
-<p class="hint">Вставь прямые ссылки на HLS (.m3u8) в нужные поля. Они сохраняются в этом браузере на устройстве.</p>
-</section>
-<section class="panel">
-<label for="stream" style="display:block;margin-bottom:8px;color:#c5c7ce">Или введи разовую ссылку</label>
-<input id="stream" type="url" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="https://example.com/live/playlist.m3u8">
-<div class="actions"><button id="play">Открыть ссылку</button><button class="secondary" id="stop">Остановить</button><button class="secondary" id="clear">Очистить</button></div>
-</section>
-<section class="panel"><video id="video" controls playsinline webkit-playsinline preload="none"></video><div id="status" role="status" aria-live="polite">Выбери поток или вставь ссылку.</div></section>
-<p class="hint">Нужен прямой URL потока, а не адрес сайта телеканала. Потоки с DRM, авторизацией, региональными ограничениями или неподдерживаемым кодеком могут не воспроизводиться. Страница не обходит такие ограничения.</p>
+*{box-sizing:border-box}
+body{margin:0;padding:16px;background:#111;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto}
+h1{font-size:25px;margin:4px 0 16px}
+#buttons{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px}
+button{padding:14px 9px;border:0;border-radius:9px;background:#30333a;color:#fff;font-size:14px;font-weight:600}
+button:active{background:#e32932}
+video{display:block;width:100%;aspect-ratio:16/9;background:#000;border-radius:10px}
+#status{font-size:13px;color:#bbb;margin:10px 2px;min-height:18px}
+@media(max-width:420px){#buttons{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>Тест HD-потоков</h1>
+<div id="buttons">
+<button data-stream="https://ireplay.tv/test/hd_blender.m3u8">iReplay · 1080p</button>
+<button data-stream="https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8">Mux · до 1080p</button>
+<button data-stream="https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_ts/master.m3u8">Apple · MPEG-TS</button>
+<button data-stream="https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8">Apple · fMP4</button>
+<button data-stream="https://cdn.jwplayer.com/manifests/pZxWPRg4.m3u8">JW Player · HD</button>
+<button data-stream="https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8">Tears of Steel · HD</button>
+<button data-stream="https://demo.unified-streaming.com/k8s/live/stable/live.isml/.m3u8">Unified · Live</button>
+</div>
+<video id="video" controls playsinline webkit-playsinline preload="none"></video>
+<div id="status" role="status" aria-live="polite">Нажми кнопку, чтобы запустить поток.</div>
 </main>
 <script>
-(()=> {
- const input=document.getElementById('stream'),video=document.getElementById('video'),status=document.getElementById('status'),slots=document.getElementById('slots'),presets=document.getElementById('presets');
+(()=>{
+ const video=document.getElementById('video');
+ const status=document.getElementById('status');
  const say=t=>status.textContent=t;
- const key='hls-test-slots-v1';
- let saved=[];try{saved=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){saved=[]}
- if(!Array.isArray(saved))saved=[];
- function persist(){try{localStorage.setItem(key,JSON.stringify(saved))}catch(e){say('Браузер не разрешил сохранить ссылки.')}} 
- function valid(raw){try{const u=new URL(raw.trim());return ['http:','https:'].includes(u.protocol)&&!!u.host}catch(e){return false}}
- async function play(raw){
-  raw=raw.trim();if(!valid(raw)){say('Введи полный корректный URL с http:// или https://');return}
-  input.value=raw;try{localStorage.setItem('hls-test-url',raw)}catch(e){}
-  video.pause();video.removeAttribute('src');video.load();video.src=raw;video.load();say('Подключаюсь к потоку…');
-  try{await video.play();say('Воспроизведение запущено.')}catch(e){say('Не удалось запустить автоматически: '+(e.message||e.name)+'. Нажми Play на видео или проверь ссылку.')}
- }
- const samples=[
-  ['FULL HD — iReplay 1080p (фиксированное)', 'https://ireplay.tv/test/hd_blender.m3u8'],
-  ['FULL HD — Mux до 1080p (адаптивный)', 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'],
-  ['FULL HD — Apple HLS MPEG-TS', 'https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_ts/master.m3u8'],
-  ['FULL HD — Apple HLS fMP4', 'https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8'],
-  ['HD — JW Player до 1080p', 'https://cdn.jwplayer.com/manifests/pZxWPRg4.m3u8'],
-  ['HD — Tears of Steel (до 1680×750)', 'https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8'],
-  ['LIVE — Unified Streaming', 'https://demo.unified-streaming.com/k8s/live/stable/live.isml/.m3u8']
- ];
- samples.forEach(([name,url])=>{
-  const b=document.createElement('button');b.className='secondary';b.textContent=name;
-  b.addEventListener('click',()=>play(url));presets.append(b);
+ document.querySelectorAll('button[data-stream]').forEach(button=>{
+  button.addEventListener('click',()=>{
+   video.pause();
+   video.removeAttribute('src');
+   video.load();
+   video.src=button.dataset.stream;
+   video.load();
+   say('Загружаю: '+button.textContent);
+   video.play().catch(()=>say('Нажми Play на видео. Если не запускается, поток может быть недоступен или несовместим с устройством.'));
+  });
  });
- function render(){
-  slots.innerHTML='';
-  for(let i=0;i<5;i++){
-   const row=document.createElement('div');row.className='slot';
-   const label=document.createElement('label');label.textContent='Поток '+(i+1);
-   const field=document.createElement('input');field.type='url';field.inputMode='url';field.autocapitalize='off';field.spellcheck=false;field.placeholder='Вставь ссылку .m3u8';field.value=saved[i]||'';
-   field.setAttribute('aria-label','Ссылка для потока '+(i+1));
-   const btn=document.createElement('button');btn.textContent='Сохранить и открыть';
-   btn.addEventListener('click',()=>{const v=field.value.trim();if(!valid(v)){say('В потоке '+(i+1)+' некорректная ссылка.');return}saved[i]=v;persist();play(v)});
-   row.append(label,field,btn);slots.append(row);
-  }
- }
- document.getElementById('play').addEventListener('click',()=>play(input.value));
- document.getElementById('stop').addEventListener('click',()=>{video.pause();say('Воспроизведение остановлено.')});
- document.getElementById('clear').addEventListener('click',()=>{input.value='';video.pause();video.removeAttribute('src');video.load();say('Поле очищено.')});
- video.addEventListener('loadstart',()=>say('Подключаюсь к потоку…'));
- video.addEventListener('loadedmetadata',()=>say('Поток найден. '+(Number.isFinite(video.duration)?'Длительность: '+Math.round(video.duration)+' сек.':'Похоже на прямой эфир')+'.'));
- video.addEventListener('playing',()=>say('Идёт воспроизведение.'));
- video.addEventListener('waiting',()=>say('Буферизация…'));
- video.addEventListener('stalled',()=>say('Поток временно не передаёт данные.'));
- video.addEventListener('ended',()=>say('Воспроизведение завершено.'));
- video.addEventListener('error',()=>{const e=video.error,map={1:'загрузка отменена',2:'сетевая ошибка',3:'ошибка декодирования или неподдерживаемый кодек',4:'формат или источник не поддерживается'};say('Ошибка: '+(e?(map[e.code]||('код '+e.code)):'неизвестная ошибка')+'.')});
- try{input.value=localStorage.getItem('hls-test-url')||''}catch(e){}
- render();
+ video.addEventListener('playing',()=>say('Воспроизведение идёт.'));
+ video.addEventListener('waiting',()=>say('Загрузка…'));
+ video.addEventListener('error',()=>{
+  const e=video.error;
+  const messages={2:'Ошибка сети',3:'Не поддерживается кодек или формат',4:'Поток недоступен или формат не поддерживается'};
+  say(e?(messages[e.code]||'Ошибка воспроизведения'):'Ошибка воспроизведения');
+ });
 })();
-</script></body></html>
+</script>
+</body>
+</html>
