@@ -20,6 +20,11 @@ video{width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;display:bl
 </style></head>
 <body><main>
 <h1>Тест потоков</h1><p class="sub">Сохрани до пяти ссылок и переключайся между ними одной кнопкой.</p>
+<section class="panel"><h3 style="margin:0 0 8px">Готовые тестовые потоки</h3>
+<p class="hint" style="margin:0 0 10px">Нажми кнопку — поток сразу откроется в плеере.</p>
+<div id="presets" class="actions"></div>
+<p class="hint">Mux и Tears of Steel — видео по запросу; Unified Streaming — демонстрационный live-сигнал; Apple — тесты совместимости HLS.</p>
+</section>
 <section class="panel"><h3 style="margin:0 0 8px">Мои потоки</h3>
 <div id="slots"></div>
 <p class="hint">Вставь прямые ссылки на HLS (.m3u8) в нужные поля. Они сохраняются в этом браузере на устройстве.</p>
@@ -34,7 +39,7 @@ video{width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;display:bl
 </main>
 <script>
 (()=> {
- const input=document.getElementById('stream'),video=document.getElementById('video'),status=document.getElementById('status'),slots=document.getElementById('slots');
+ const input=document.getElementById('stream'),video=document.getElementById('video'),status=document.getElementById('status'),slots=document.getElementById('slots'),presets=document.getElementById('presets');
  const say=t=>status.textContent=t;
  const key='hls-test-slots-v1';
  let saved=[];try{saved=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){saved=[]}
@@ -47,6 +52,17 @@ video{width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;display:bl
   video.pause();video.removeAttribute('src');video.load();video.src=raw;video.load();say('Подключаюсь к потоку…');
   try{await video.play();say('Воспроизведение запущено.')}catch(e){say('Не удалось запустить автоматически: '+(e.message||e.name)+'. Нажми Play на видео или проверь ссылку.')}
  }
+ const samples=[
+  ['Mux — Big Buck Bunny (адаптивный)', 'https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8'],
+  ['Apple — HLS MPEG-TS', 'https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_ts/master.m3u8'],
+  ['Apple — HLS fMP4', 'https://devstreaming-cdn.apple.com/videos/streaming/examples/img_bipbop_adv_example_fmp4/master.m3u8'],
+  ['Unified — Live тест', 'https://demo.unified-streaming.com/k8s/live/stable/live.isml/.m3u8'],
+  ['Tears of Steel — видео', 'https://demo.unified-streaming.com/k8s/features/stable/video/tears-of-steel/tears-of-steel.ism/.m3u8']
+ ];
+ samples.forEach(([name,url])=>{
+  const b=document.createElement('button');b.className='secondary';b.textContent=name;
+  b.addEventListener('click',()=>play(url));presets.append(b);
+ });
  function render(){
   slots.innerHTML='';
   for(let i=0;i<5;i++){
