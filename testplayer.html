@@ -12,7 +12,8 @@ main{max-width:760px;margin:0 auto}
 h1{font-size:23px;margin:4px 0 8px}
 p{font-size:13px;color:#aaa;line-height:1.4}
 .buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
-button{border:1px solid #444;border-radius:8px;background:#252525;color:#fff;padding:13px 8px;font-size:14px}
+button{border:1px solid #444;border-radius:8px;background:#252525;color:#fff;padding:13px 8px;font-size:14px;min-height:48px}
+.direct{display:block;color:#8ab4ff;font-size:12px;padding:4px 2px 10px;overflow-wrap:anywhere}
 button:active,button.active{background:#a32626;border-color:#e55}
 .player{width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}
 video{width:100%;height:100%;display:block;background:#000}
@@ -23,44 +24,62 @@ a{color:#8ab4ff}
 <body>
 <main>
 <h1>ТНТ — проверка потоков</h1>
-<p>Выбирай поток кнопкой. Это сторонние адреса из открытых IPTV-списков; работа и доступность не гарантированы.</p>
+<p>Нажми «Выбрать» для встроенного плеера. Если кнопка не сработает, нажми «Открыть поток отдельно» под ней — Safari попробует открыть адрес напрямую.</p>
 <div class="buttons">
-<button data-name="GoodStream" data-url="https://streaming.goodstream.cyou/live/38.m3u8">ТНТ — GoodStream</button>
-<button data-name="Ucom" data-url="http://ott-cdn.ucom.am/s19/index.m3u8">ТНТ — Ucom</button>
-<button data-name="KTK" data-url="http://iptv.ktkru.ru:8019/index.m3u8">ТНТ — KTK</button>
-<button data-name="McQuack" data-url="http://stream.mcquack.net/135/index.m3u8">ТНТ — McQuack</button>
-<button data-name="Televizor 24" data-url="https://streaming.televizor-24-tochka.ru/live/23.m3u8">ТНТ — Televizor 24</button>
-<button data-name="IPTV 31" data-url="http://31.148.5.241/kanal_19/index.m3u8">ТНТ — IPTV 31</button>
-<button data-name="HD 45" data-url="http://45.153.24.78/TNT/index.m3u8">ТНТ — HD 45</button>
-<button data-name="TNT International — SkyGo" data-url="https://cdn4.skygo.mn/live/disk1/THT/HLSv3-FTA/THT.m3u8">ТНТ International — SkyGo</button>
-<button data-name="TNT International — резерв" data-url="https://bl.zxz.su/live/317850/HLS/4614144_3,2883584_1,1153024_2/1565870524/f0cf8e2504b8cce059330e81fe414e1e/playlist.m3u8">ТНТ International — резерв</button>
-<button data-name="TNT 1080 — каталог" data-url="http://170.254.18.106/TNT/index.m3u8">ТНТ 1080 — каталог</button>
+<div><button type="button" onclick="selectStream(this)" data-name="GoodStream" data-url="https://streaming.goodstream.cyou/live/38.m3u8">ТНТ — GoodStream</button><a class="direct" href="https://streaming.goodstream.cyou/live/38.m3u8">Открыть поток отдельно</a></div>
+<div><button type="button" onclick="selectStream(this)" data-name="Ucom" data-url="http://ott-cdn.ucom.am/s19/index.m3u8">ТНТ — Ucom</button><a class="direct" href="http://ott-cdn.ucom.am/s19/index.m3u8">Открыть поток отдельно</a></div>
+<div><button type="button" onclick="selectStream(this)" data-name="KTK" data-url="http://iptv.ktkru.ru:8019/index.m3u8">ТНТ — KTK</button><a class="direct" href="http://iptv.ktkru.ru:8019/index.m3u8">Открыть поток отдельно</a></div>
+<div><button type="button" onclick="selectStream(this)" data-name="McQuack" data-url="http://stream.mcquack.net/135/index.m3u8">ТНТ — McQuack</button><a class="direct" href="http://stream.mcquack.net/135/index.m3u8">Открыть поток отдельно</a></div>
+<div><button type="button" onclick="selectStream(this)" data-name="Televizor 24" data-url="https://streaming.televizor-24-tochka.ru/live/23.m3u8">ТНТ — Televizor 24</button><a class="direct" href="https://streaming.televizor-24-tochka.ru/live/23.m3u8">Открыть поток отдельно</a></div>
+<div><button type="button" onclick="selectStream(this)" data-name="IPTV 31" data-url="http://31.148.5.241/kanal_19/index.m3u8">ТНТ — IPTV 31</button><a class="direct" href="http://31.148.5.241/kanal_19/index.m3u8">Открыть поток отдельно</a></div>
+<div><button type="button" onclick="selectStream(this)" data-name="HD 45" data-url="http://45.153.24.78/TNT/index.m3u8">ТНТ — HD 45</button><a class="direct" href="http://45.153.24.78/TNT/index.m3u8">Открыть поток отдельно</a></div>
+<div><button type="button" onclick="selectStream(this)" data-name="TNT International — SkyGo" data-url="https://cdn4.skygo.mn/live/disk1/THT/HLSv3-FTA/THT.m3u8">ТНТ International — SkyGo</button><a class="direct" href="https://cdn4.skygo.mn/live/disk1/THT/HLSv3-FTA/THT.m3u8">Открыть поток отдельно</a></div>
+<div><button type="button" onclick="selectStream(this)" data-name="TNT International — резерв" data-url="https://bl.zxz.su/live/317850/HLS/4614144_3,2883584_1,1153024_2/1565870524/f0cf8e2504b8cce059330e81fe414e1e/playlist.m3u8">ТНТ International — резерв</button><a class="direct" href="https://bl.zxz.su/live/317850/HLS/4614144_3,2883584_1,1153024_2/1565870524/f0cf8e2504b8cce059330e81fe414e1e/playlist.m3u8">Открыть поток отдельно</a></div>
+<div><button type="button" onclick="selectStream(this)" data-name="TNT 1080 — каталог" data-url="http://170.254.18.106/TNT/index.m3u8">ТНТ 1080 — каталог</button><a class="direct" href="http://170.254.18.106/TNT/index.m3u8">Открыть поток отдельно</a></div>
 </div>
 <div class="player">
 <video id="video" controls playsinline webkit-playsinline preload="none"></video>
 </div>
-<div id="status">Нажми кнопку, затем Play.</div>
+<div id="status">Нажми «Выбрать» или открой поток отдельно.</div>
 <p>Добавлены новые источники, включая ТНТ International. Часть адресов может быть устаревшей, заблокированной или относиться к международной версии канала.</p>
 <script>
-const video=document.getElementById('video');
-const status=document.getElementById('status');
-const buttons=[...document.querySelectorAll('button[data-url]')];
-buttons.forEach(button=>{
-  button.addEventListener('click',()=>{
-    buttons.forEach(b=>b.classList.remove('active'));
-    button.classList.add('active');
-    video.pause();
-    video.removeAttribute('src');
-    video.src=button.dataset.url;
-    video.load();
-    status.textContent='Выбран '+button.dataset.name+'. Нажми Play.';
-    const p=video.play();
-    if(p && p.catch) p.catch(()=>{status.textContent='Поток выбран. Нажми Play для запуска.';});
-  });
+function selectStream(button) {
+  var video = document.getElementById('video');
+  var status = document.getElementById('status');
+  var buttons = document.getElementsByTagName('button');
+  var i;
+  for (i = 0; i < buttons.length; i++) {
+    buttons[i].className = '';
+  }
+  button.className = 'active';
+  status.innerHTML = 'Выбран: ' + button.getAttribute('data-name') + '. Запускаю поток…';
+  video.pause();
+  video.removeAttribute('src');
+  video.src = button.getAttribute('data-url');
+  video.load();
+  try {
+    var playResult = video.play();
+    if (playResult && playResult.catch) {
+      playResult.catch(function() {
+        status.innerHTML = 'Поток выбран. Нажми Play на самом видео или «Открыть поток отдельно».';
+      });
+    }
+  } catch (e) {
+    status.innerHTML = 'Поток выбран. Нажми Play на самом видео или «Открыть поток отдельно».';
+  }
+}
+var player = document.getElementById('video');
+player.addEventListener('playing', function() {
+  document.getElementById('status').innerHTML = 'Воспроизведение запущено.';
 });
-video.addEventListener('playing',()=>status.textContent='Воспроизведение запущено.');
-video.addEventListener('waiting',()=>status.textContent='Загрузка потока…');
-video.addEventListener('error',()=>status.textContent='Ошибка потока. Попробуй другую кнопку.');
+player.addEventListener('waiting', function() {
+  document.getElementById('status').innerHTML = 'Загрузка потока…';
+});
+player.addEventListener('error', function() {
+  var e = player.error;
+  var code = e ? e.code : 'неизвестно';
+  document.getElementById('status').innerHTML = 'Ошибка видео (код ' + code + '). Попробуй «Открыть поток отдельно».';
+});
 </script>
 </main>
 </body>
