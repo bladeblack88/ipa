@@ -81,7 +81,7 @@ final class PlayerViewController: UIViewController {
         let avPlayer = AVPlayer(playerItem: item)
         avPlayer.automaticallyWaitsToMinimizeStalling = true
         let layer = AVPlayerLayer(player: avPlayer)
-        layer.videoGravity = .resizeAspect
+        layer.videoGravity = .resizeAspectFill
         view.layer.insertSublayer(layer, at: 0)
         layer.frame = view.bounds
         player = avPlayer
