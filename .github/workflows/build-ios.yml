@@ -1,4 +1,4 @@
-name: Build iOS app
+name: Build iOS apps
 
 on:
   workflow_dispatch:
@@ -7,6 +7,7 @@ on:
       - main
     paths:
       - "app/**"
+      - "tnt/**"
       - "project.yml"
       - "index.html"
       - ".github/workflows/build-ios.yml"
@@ -15,7 +16,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: peretstv-ios-build
+  group: ios-app-build
   cancel-in-progress: false
 
 jobs:
@@ -30,59 +31,51 @@ jobs:
           xcodebuild -version
           xcodebuild -showsdks
       - name: Install build tools
-        run: brew install xcodegen librsvg
-      - name: Render app icon
+        run: brew install xcodegen librsvg ldid
+      - name: Render app icons
         run: |
           set -euo pipefail
-          ICON_DIR="app/Assets.xcassets/AppIcon.appiconset"
-          mkdir -p "$ICON_DIR"
-          rsvg-convert -w 1024 -h 1024 app/AppIcon.svg -o "$ICON_DIR/AppIcon.png"
-          test -s "$ICON_DIR/AppIcon.png"
+          mkdir -p app/Assets.xcassets/AppIcon.appiconset tnt/Assets.xcassets/AppIcon.appiconset
+          rsvg-convert -w 1024 -h 1024 app/AppIcon.svg -o app/Assets.xcassets/AppIcon.appiconset/AppIcon.png
+          rsvg-convert -w 1024 -h 1024 tnt/AppIcon.svg -o tnt/Assets.xcassets/AppIcon.appiconset/AppIcon.png
       - name: Generate Xcode project
         run: xcodegen generate
-      - name: Build unsigned iOS archive
-        run: |
-          set -o pipefail
-          xcodebuild -project PeretsTV.xcodeproj -scheme PeretsTV -configuration Release \
-            -sdk iphoneos -destination 'generic/platform=iOS' \
-            -archivePath build/PeretsTV.xcarchive \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO archive
-      - name: Fake-sign app for AppSync Unified
+      - name: Build and package apps
         run: |
           set -euo pipefail
-          brew install ldid
-          APP="build/PeretsTV.xcarchive/Products/Applications/PeretsTV.app"
-          test -d "$APP"
-          while IFS= read -r -d '' file; do
-            if file "$file" | grep -q 'Mach-O'; then
-              echo "Fakesigning: $file"
-              ldid -S "$file"
-            fi
-          done < <(find "$APP" -type f -print0)
-          ldid -e "$APP/PeretsTV" >/dev/null
-      - name: Package fakesigned IPA
-        run: |
-          set -e
-          mkdir -p build/Payload
-          cp -R build/PeretsTV.xcarchive/Products/Applications/PeretsTV.app build/Payload/
-          cd build
-          /usr/bin/zip -qry PeretsTV-unsigned.ipa Payload
-          /usr/bin/zip -qry PeretsTV-unsigned.zip PeretsTV-unsigned.ipa
-      - name: Upload IPA artifact
+          xcodebuild -project PeretsTV.xcodeproj -scheme PeretsTV -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -archivePath build/PeretsTV.xcarchive CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO archive
+          xcodebuild -project PeretsTV.xcodeproj -scheme TNTTV -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -archivePath build/TNTTV.xcarchive CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO archive
+          for APP in build/PeretsTV.xcarchive/Products/Applications/PeretsTV.app build/TNTTV.xcarchive/Products/Applications/TNTTV.app; do
+            test -d "$APP"
+            while IFS= read -r -d '' file; do
+              if file "$file" | grep -q 'Mach-O'; then ldid -S "$file"; fi
+            done < <(find "$APP" -type f -print0)
+          done
+          mkdir -p build/perets/Payload build/tnt/Payload
+          cp -R build/PeretsTV.xcarchive/Products/Applications/PeretsTV.app build/perets/Payload/
+          cp -R build/TNTTV.xcarchive/Products/Applications/TNTTV.app build/tnt/Payload/
+          (cd build/perets && /usr/bin/zip -qry ../PeretsTV-unsigned.ipa Payload)
+          (cd build/tnt && /usr/bin/zip -qry ../TNTTV-unsigned.ipa Payload)
+          ldid -e build/TNTTV.xcarchive/Products/Applications/TNTTV.app/TNTTV >/dev/null
+      - name: Upload IPA artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: PeretsTV-unsigned-IPA
+          name: iOS-unsigned-IPAs
           path: |
             build/PeretsTV-unsigned.ipa
-            build/PeretsTV-unsigned.zip
+            build/TNTTV-unsigned.ipa
           retention-days: 30
-      - name: Publish direct IPA download
+      - name: Publish direct IPA downloads
         uses: softprops/action-gh-release@v2
         with:
           tag_name: latest
-          name: ПЕРЕЦ TV для iPad mini 2 (iOS 12)
+          name: Перец TV и ТНТ для iPad mini 2 (iOS 12)
           body: |
-            Не подписанная IPA-сборка ПЕРЕЦ TV для установки на jailbroken iPad с AppSync Unified.
-          files: build/PeretsTV-unsigned.ipa
+            IPA-сборки для jailbroken iPad с AppSync Unified.
+            PeretsTV-unsigned.ipa — Перец TV.
+            TNTTV-unsigned.ipa — ТНТ.
+          files: |
+            build/PeretsTV-unsigned.ipa
+            build/TNTTV-unsigned.ipa
           overwrite_files: true
           make_latest: true
