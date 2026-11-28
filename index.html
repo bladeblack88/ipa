@@ -1,27 +1,20 @@
 <!doctype html>
-<html lang="ru">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#111111">
-  <title>Перец TV — приложение для iPad</title>
-  <style>
-    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:#101010;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;display:grid;place-items:center;padding:24px}
-    main{width:min(100%,520px);text-align:center;background:#1b1b1b;border:1px solid #333;border-radius:24px;padding:32px 24px;box-shadow:0 20px 60px #0008}
-    .logo{font-size:clamp(42px,12vw,72px);font-weight:900;letter-spacing:-3px;color:#ff5438;margin:0}
-    .sub{color:#aaa;margin:8px 0 28px}.screen{aspect-ratio:16/9;background:#080808;border:1px solid #383838;border-radius:14px;display:grid;place-items:center;margin-bottom:24px;color:#888}
-    a.button{display:block;text-decoration:none;background:#ef4c32;color:white;font-weight:800;padding:17px 20px;border-radius:12px}
-    a.button.disabled{background:#444;color:#bbb;pointer-events:none}
-    small{display:block;color:#888;line-height:1.6;margin-top:18px}
-  </style>
-</head>
-<body>
-  <main>
-    <h1 class="logo">ПЕРЕЦ TV</h1>
-    <p class="sub">Приложение для iPad mini 2 · iOS 12.5.8</p>
-    <div class="screen">Здесь будет прямой эфир</div>
-    <a class="button disabled" href="#" aria-disabled="true">IPA ЕЩЁ НЕ СОБРАН</a>
-    <small>Файл появится здесь после сборки и подписания приложения.<br>Для установки IPA потребуется совместимая подпись.</small>
-  </main>
-</body>
-</html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101010"><title>ПЕРЕЦ TV</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#101010;color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;display:grid;place-items:center;padding:22px}
+main{width:min(100%,520px);text-align:center;background:#1b1b1b;border:1px solid #333;border-radius:24px;padding:32px 24px;box-shadow:0 20px 60px #0008}
+h1{font-size:clamp(44px,12vw,72px);font-weight:900;letter-spacing:-3px;color:#ff5438;margin:0}.sub{color:#aaa;margin:8px 0 26px}
+.screen{aspect-ratio:16/9;background:#080808;border:1px solid #383838;border-radius:14px;display:grid;place-items:center;margin-bottom:22px;color:#aaa}
+a{display:block;text-decoration:none;background:#ef4c32;color:#fff;font-weight:800;padding:17px 20px;border-radius:12px}
+a.disabled{background:#444;color:#bbb;pointer-events:none}small{display:block;color:#888;line-height:1.6;margin-top:18px}
+</style></head><body><main>
+<h1>ПЕРЕЦ TV</h1><p class="sub">Для iPad mini 2 · iOS 12.5.8</p>
+<div class="screen">Полноэкранный прямой эфир</div>
+<a id="download" class="disabled" href="#" aria-disabled="true">IPA ПОКА НЕ ОПУБЛИКОВАН</a>
+<small id="status">Кнопка станет активной после сборки и публикации подписанного IPA в GitHub Releases.</small>
+</main><script>
+fetch('https://api.github.com/repos/bladeblack88/ipa/releases/latest')
+.then(r=>{if(!r.ok)throw new Error('no release');return r.json()})
+.then(release=>{const asset=release.assets.find(a=>a.name.toLowerCase().endsWith('.ipa'));if(!asset)throw new Error('no ipa');const a=document.getElementById('download');a.href=asset.browser_download_url;a.classList.remove('disabled');a.removeAttribute('aria-disabled');a.textContent='СКАЧАТЬ ПРИЛОЖЕНИЕ IPA';document.getElementById('status').textContent='Версия '+release.tag_name+' · '+asset.name;})
+.catch(()=>{});
+</script></body></html>
