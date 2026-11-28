@@ -2,7 +2,7 @@ name: PeretsTV
 options:
   bundleIdPrefix: tv.perets
   deploymentTarget:
-    iOS: "12.0"
+    iOS: "9.3"
 targets:
   PeretsTV:
     type: application
