@@ -74,9 +74,8 @@ final class TNTPlayerViewController: UIViewController {
         message.isHidden = false
         message.text = "ТНТ\nПодключение к эфиру…"
 
-        // NGENIX playlist is commonly distributed for the WINK client.
-        let headers = ["User-Agent": "Wink/1.0"]
-        let asset = AVURLAsset(url: url, options: ["AVURLAssetHTTPHeaderFieldsKey": headers])
+        // Use the system AVPlayer transport for maximum compatibility with iOS 12.
+        let asset = AVURLAsset(url: url)
         let item = AVPlayerItem(asset: asset)
         item.preferredForwardBufferDuration = 5
 
