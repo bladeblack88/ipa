@@ -1,0 +1,81 @@
+name: Build Test Player iOS
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "testplayer/**"
+      - "project.yml"
+      - ".github/workflows/build-testplayer-ios.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: testplayer-ios-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Show build environment
+        run: |
+          sw_vers
+          xcodebuild -version
+      - name: Install build tools
+        run: brew install xcodegen librsvg ldid
+      - name: Render app icon
+        run: |
+          set -euo pipefail
+          ICON_DIR="testplayer/Assets.xcassets/AppIcon.appiconset"
+          mkdir -p "$ICON_DIR"
+          rsvg-convert -w 1024 -h 1024 testplayer/AppIcon.svg -o "$ICON_DIR/AppIcon.png"
+          cat > "$ICON_DIR/Contents.json" <<'JSON'
+          {"images":[{"filename":"AppIcon.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"author":"xcode","version":1}}
+          JSON
+      - name: Generate Xcode project
+        run: xcodegen generate
+      - name: Build unsigned iOS archive
+        run: |
+          set -o pipefail
+          xcodebuild -project PeretsTV.xcodeproj -scheme TestPlayer -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
+            -archivePath build/TestPlayer.xcarchive \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO archive
+      - name: Fake-sign app for AppSync Unified
+        run: |
+          set -euo pipefail
+          APP="build/TestPlayer.xcarchive/Products/Applications/TestPlayer.app"
+          test -d "$APP"
+          while IFS= read -r -d '' file; do
+            if file "$file" | grep -q 'Mach-O'; then ldid -S "$file"; fi
+          done < <(find "$APP" -type f -print0)
+          ldid -e "$APP/TestPlayer" >/dev/null
+      - name: Package fakesigned IPA
+        run: |
+          set -e
+          mkdir -p build/Payload
+          cp -R build/TestPlayer.xcarchive/Products/Applications/TestPlayer.app build/Payload/
+          cd build
+          /usr/bin/zip -qry TestPlayer.ipa Payload
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TestPlayer-IPA
+          path: build/TestPlayer.ipa
+          retention-days: 30
+      - name: Publish direct IPA download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: testplayer-latest
+          name: Тестовый плеер для iPad mini 2
+          body: |
+            Тестовый HLS-плеер для iOS 12. Вставьте собственную HTTP(S) ссылку на поток.
+            Fakesigned IPA для установки на jailbroken iPad с AppSync Unified.
+          files: build/TestPlayer.ipa
+          overwrite_files: true
+          make_latest: false
