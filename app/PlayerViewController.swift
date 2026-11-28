@@ -24,12 +24,11 @@ final class PlayerViewController: UIViewController {
     private let streamURL = "https://zabava-htlive.cdn.ngenix.net/hls/CH_PERETZ/variant.m3u8"
     private var player: AVPlayer?
     private var playerLayer: AVPlayerLayer?
-    private var itemObservation: NSKeyValueObservation?
+    private var observedItem: AVPlayerItem?
     private var retryScheduled = false
     private let message = UILabel()
 
     override var prefersStatusBarHidden: Bool { return true }
-    override var prefersHomeIndicatorAutoHidden: Bool { return true }
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -49,7 +48,7 @@ final class PlayerViewController: UIViewController {
             message.trailingAnchor.constraint(lessThanOrEqualTo: view.trailingAnchor, constant: -24)
         ])
         do {
-            try AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback)
+            try AVAudioSession.sharedInstance().setCategory(.playback)
             try AVAudioSession.sharedInstance().setActive(true)
         } catch {
             // Continue with the default audio session.
@@ -77,9 +76,7 @@ final class PlayerViewController: UIViewController {
         message.text = "ПЕРЕЦ TV\nПодключение к эфиру…"
 
         let item = AVPlayerItem(url: url)
-        item.preferredForwardBufferDuration = 5
         let avPlayer = AVPlayer(playerItem: item)
-        avPlayer.automaticallyWaitsToMinimizeStalling = true
         let layer = AVPlayerLayer(player: avPlayer)
         layer.videoGravity = .resizeAspectFill
         view.layer.insertSublayer(layer, at: 0)
@@ -87,25 +84,26 @@ final class PlayerViewController: UIViewController {
         player = avPlayer
         playerLayer = layer
 
-        itemObservation = item.observe(\.status, options: [.initial, .new]) { [weak self] observedItem, _ in
-            DispatchQueue.main.async {
-                guard let self = self else { return }
-                switch observedItem.status {
-                case .readyToPlay:
-                    self.message.isHidden = true
-                    avPlayer.play()
-                case .failed:
-                    self.scheduleReconnect()
-                default:
-                    break
-                }
-            }
-        }
+        observedItem = item
+        item.addObserver(self, forKeyPath: "status", options: [.initial, .new], context: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(playbackStalled),
             name: .AVPlayerItemPlaybackStalled, object: item)
         NotificationCenter.default.addObserver(self, selector: #selector(playbackFailed),
             name: .AVPlayerItemFailedToPlayToEndTime, object: item)
         avPlayer.play()
+    }
+
+    override func observeValue(forKeyPath keyPath: String?, of object: Any?, change: [NSKeyValueChangeKey: Any]?, context: UnsafeMutableRawPointer?) {
+        guard keyPath == "status", let item = object as? AVPlayerItem else {
+            super.observeValue(forKeyPath: keyPath, of: object, change: change, context: context)
+            return
+        }
+        if item.status == .readyToPlay {
+            message.isHidden = true
+            player?.play()
+        } else if item.status == .failed {
+            scheduleReconnect()
+        }
     }
 
     @objc private func playbackStalled() {
@@ -125,7 +123,7 @@ final class PlayerViewController: UIViewController {
         message.text = "Нет сигнала. Повторное подключение…"
         DispatchQueue.main.asyncAfter(deadline: .now() + 4) { [weak self] in
             guard let self = self else { return }
-            self.itemObservation = nil
+            self.removeItemObserver()
             self.player?.pause()
             self.playerLayer?.removeFromSuperlayer()
             self.player = nil
@@ -134,8 +132,15 @@ final class PlayerViewController: UIViewController {
         }
     }
 
+    private func removeItemObserver() {
+        if let item = observedItem {
+            item.removeObserver(self, forKeyPath: "status")
+            observedItem = nil
+        }
+    }
+
     deinit {
-        itemObservation = nil
+        if let item = observedItem { item.removeObserver(self, forKeyPath: "status") }
         NotificationCenter.default.removeObserver(self)
         UIApplication.shared.isIdleTimerDisabled = false
     }
